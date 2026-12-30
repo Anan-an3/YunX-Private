@@ -109,7 +109,6 @@ import com.yunx.app.data.network.BaiduApi
 import com.yunx.app.data.network.C139Api
 import com.yunx.app.data.network.C139DeviceInfo
 import com.yunx.app.data.network.GitHubApi
-import com.yunx.app.data.network.GitHubLinkParser
 import com.yunx.app.data.network.GitHubTokenStore
 import com.yunx.app.data.network.GuangYaApi
 import com.yunx.app.data.network.ILanzouApi
@@ -306,9 +305,6 @@ fun MainScreen(
     var showNetworkUpdate by rememberSaveable { mutableStateOf(false) }
     var showBookmarks by rememberSaveable { mutableStateOf(false) }
     var showHistory by rememberSaveable { mutableStateOf(false) }
-    // 从历史页选中链接后，复用解析页已有的「填入并自动解析」入口。
-    var pendingHistoryLink by rememberSaveable { mutableStateOf<String?>(null) }
-    var pendingHistoryPwd by rememberSaveable { mutableStateOf<String?>(null) }
     var showGopeed by rememberSaveable { mutableStateOf(false) }
     val saveableStateHolder = rememberSaveableStateHolder()
 
@@ -727,8 +723,10 @@ fun MainScreen(
     val videoParseRepository = remember {
         VideoParseRepository(VideoAccountRepository(db.videoAccountDao()), settings)
     }
-    val resolveViewModel: ResolveViewModel = viewModel(
-        factory = ResolveViewModel.Factory(
+    val windows: ResolveWindows = viewModel()
+    val windowStates = rememberSaveableStateHolder()
+    val resolveFactory = remember {
+        ResolveViewModel.Factory(
             repository,
             QuarkResolveRepository(api),
             ucRepository,
@@ -773,7 +771,14 @@ fun MainScreen(
             videoParseRepository = videoParseRepository,
             historyDao = db.historyDao()
         )
-    )
+    }
+    val resolveViewModel = windows.model(windows.active, resolveFactory)
+    LaunchedEffect(incomingLink) {
+        if (!incomingLink.isNullOrBlank()) {
+            windows.openLink(incomingLink, null, resolveFactory)
+            onIncomingLinkConsumed()
+        }
+    }
     val downloadViewModel: DownloadViewModel = viewModel(
         factory = DownloadViewModel.Factory(downloadManager)
     )
@@ -795,7 +800,7 @@ fun MainScreen(
     val lanzouAccount by lanzouViewModel.lanzouAccount.collectAsState()
 
     // 解析页发起下载后，自动切换到「下载」Tab
-    LaunchedEffect(resolveViewModel.downloadStarted) {
+    LaunchedEffect(resolveViewModel, resolveViewModel.downloadStarted) {
         if (resolveViewModel.downloadStarted) {
             currentTab = MainTab.Download
             resolveViewModel.consumeDownloadStarted()
@@ -803,7 +808,7 @@ fun MainScreen(
     }
 
     // 网盘更新无法自动化时，切回「解析」Tab 由用户手动处理
-    LaunchedEffect(resolveViewModel.updateFallbackToResolve) {
+    LaunchedEffect(resolveViewModel, resolveViewModel.updateFallbackToResolve) {
         if (resolveViewModel.updateFallbackToResolve) {
             currentTab = MainTab.Resolve
             resolveViewModel.consumeUpdateFallbackToResolve()
@@ -1201,31 +1206,34 @@ fun MainScreen(
                     ) { tab ->
                         saveableStateHolder.SaveableStateProvider(tab) {
                             when (tab) {
-                                MainTab.Resolve -> ResolveScreen(
-                                    scrollBehavior,
-                                    resolveViewModel,
-                                    quarkCloudViewModel,
-                                    xunleiCloudViewModel,
-                                    baiduCloudViewModel,
-                                    c139CloudViewModel,
-                                    ucCloudViewModel,
-                                    pan123CloudViewModel,
-                                    pan115CloudViewModel,
-                                    guangyaCloudViewModel,
-                                    bookmarkViewModel = bookmarkViewModel,
-                                    onOpenBookmarks = { showBookmarks = true },
-                                    // 深链接 / 分享进来的链接，或从历史页选中的链接：填入解析页并自动解析
-                                    incomingLink = pendingHistoryLink ?: incomingLink,
-                                    incomingPwd = pendingHistoryPwd,
-                                    onIncomingLinkConsumed = {
-                                        if (pendingHistoryLink != null) {
-                                            pendingHistoryLink = null
-                                            pendingHistoryPwd = null
-                                        } else {
-                                            onIncomingLinkConsumed()
-                                        }
+                                MainTab.Resolve -> Column(Modifier.fillMaxSize()) {
+                                    ResolveWindowBar(windows, resolveFactory) { id ->
+                                        windowStates.removeState(id)
+                                        windows.close(id)
                                     }
-                                )
+                                    windowStates.SaveableStateProvider(windows.active) {
+                                        val windowId = windows.active
+                                        val request = windows.pending[windowId]
+                                        ResolveScreen(
+                                            scrollBehavior,
+                                            resolveViewModel,
+                                            quarkCloudViewModel,
+                                            xunleiCloudViewModel,
+                                            baiduCloudViewModel,
+                                            c139CloudViewModel,
+                                            ucCloudViewModel,
+                                            pan123CloudViewModel,
+                                            pan115CloudViewModel,
+                                            guangyaCloudViewModel,
+                                            bookmarkViewModel = bookmarkViewModel,
+                                            onOpenBookmarks = { showBookmarks = true },
+                                            incomingLink = request?.first,
+                                            incomingPwd = request?.second,
+                                            onDraftChanged = { windows.markDraft(windowId, it) },
+                                            onIncomingLinkConsumed = { windows.pending.remove(windowId) }
+                                        )
+                                    }
+                                }
                                 MainTab.Drive -> DriveScreen(
                                     scrollBehavior = scrollBehavior,
                                     quarkAccount = quarkAccount,
@@ -1317,7 +1325,7 @@ fun MainScreen(
                                         scope.launch {
                                             val login = githubApi.getUserLogin()
                                             if (!login.isNullOrBlank()) {
-                                                resolveViewModel.startResolve("https://github.com/$login", "")
+                                                windows.openLink("https://github.com/$login", "", resolveFactory)
                                                 currentTab = MainTab.Resolve
                                             } else {
                                                 // 取不到 login：Token 无效/已过期，或网络异常
@@ -1491,8 +1499,7 @@ fun MainScreen(
                                 bookmarkViewModel = bookmarkViewModel,
                                 onBack = { showHistory = false },
                                 onResolve = { item ->
-                                    pendingHistoryLink = item.link
-                                    pendingHistoryPwd = item.pwd
+                                    windows.openLink(item.link, item.pwd, resolveFactory)
                                     showHistory = false
                                     currentTab = MainTab.Resolve
                                 }
@@ -1503,13 +1510,7 @@ fun MainScreen(
                                 onResolve = { link, pwd ->
                                     showBookmarks = false
                                     currentTab = MainTab.Resolve
-                                    // GitHub 收藏（仓库链接）走 GitHub 解析入口，与主页快捷方式一致
-                                    val github = GitHubLinkParser.parse(link)
-                                    if (github != null) {
-                                        resolveViewModel.startGitHubResolve(github)
-                                    } else {
-                                        resolveViewModel.startVideoResolve(link, pwd)
-                                    }
+                                    windows.openLink(link, pwd, resolveFactory)
                                 }
                             )
                             else -> Unit
