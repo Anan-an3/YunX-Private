@@ -30,11 +30,10 @@ import java.util.Collections
 
 /**
  * 全项目唯一的远程图片加载器：**用项目已有的 OkHttp 自己加载，刻意不引入 Coil**
- * （这条约定从 README 图片渲染开始，公告的封面 / 头像 / 正文配图继续沿用，见 Agent.md §3.35）。
+ * （这条约定从 README 图片渲染开始，见 Agent.md §3.35）。
  *
- * 两个调用方：
- * - [GitHubMarkdownImageTransformer]：mikepenz Markdown 渲染器的 ImageTransformer（README + 公告正文内嵌图）；
- * - [RemoteImage]：普通网络图片（公告封面 / 发布者头像 / 正文图集）。
+ * 调用方：[GitHubMarkdownImageTransformer]，mikepenz Markdown 渲染器的
+ * ImageTransformer（README 等 Markdown 正文内嵌图）。
  *
  * 能力与保护：
  * - 内存 LRU 缓存（[MAX_ENTRIES] 张）防重复请求，[cached] 让「已经加载过的图」在重组时立即出图、不闪占位；

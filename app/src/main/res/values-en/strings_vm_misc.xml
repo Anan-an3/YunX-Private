@@ -57,35 +57,6 @@
     <string name="vm_link_open_disabled_toast">No longer handling \"%1$s\" links</string>
     <string name="vm_link_open_settings_failed">Cannot open system settings. Please go to \"App info → Default opening\" and associate domains manually.</string>
 
-    <!-- Announcements -->
-    <string name="vm_announcements_title">Announcements</string>
-    <string name="vm_announcement_detail_title">Announcement details</string>
-    <string name="vm_announcement_refresh">Refresh announcements</string>
-    <string name="vm_announcement_pinned">Pinned announcement</string>
-    <string name="vm_announcement_pinned_short">Pinned</string>
-    <string name="vm_announcement_latest">Latest announcement</string>
-    <string name="vm_announcement_publisher_fallback">Announcement</string>
-    <string name="vm_announcement_avatar_fallback">A</string>
-    <string name="vm_announcement_no_content">(This announcement has no content)</string>
-    <string name="vm_announcement_images">Images</string>
-    <string name="vm_announcement_image_count">%1$d images</string>
-    <string name="vm_announcement_last_updated">Last updated %1$s</string>
-    <string name="vm_announcement_last_updated_author">Last updated %1$s · by %2$s</string>
-    <string name="vm_announcement_cover_image">Cover image</string>
-    <string name="vm_announcement_image">Announcement image</string>
-    <string name="vm_announcement_cover">Cover</string>
-    <string name="vm_announcement_close">Close</string>
-    <string name="vm_announcement_view_detail">View details</string>
-    <string name="vm_announcement_mark_all_read">Mark all as read</string>
-    <string name="vm_announcement_empty_title">No announcements yet</string>
-    <string name="vm_announcement_empty_desc">New announcements will appear here</string>
-    <string name="vm_announcement_load_failed">Failed to load announcements</string>
-    <string name="vm_announcement_refresh_failed">Failed to refresh announcements: %1$s</string>
-    <string name="vm_announcement_load_failed_detail">Failed to load announcements: %1$s</string>
-    <string name="vm_announcement_load_more_failed">Failed to load more: %1$s</string>
-    <string name="vm_announcement_marked_read_count">%1$d announcements marked as read</string>
-    <string name="vm_announcement_no_unread">No unread announcements</string>
-
     <!-- Update -->
     <string name="vm_update_new_version">New version available</string>
     <string name="vm_update_prerelease">Pre-release</string>
@@ -164,8 +135,6 @@
     <string name="vm_main_github_token_invalid_cleared">GitHub Token is invalid or expired. It has been cleared automatically and the anonymous limit restored. Please configure it again.</string>
     <string name="vm_main_verify_done_logging_in">Verification complete, signing in automatically…</string>
     <string name="vm_main_verify_incomplete">Verification incomplete. Please try again.</string>
-    <string name="vm_main_announcements_unread">Announcements (%1$d unread)</string>
-    <string name="vm_main_announcements">Announcements</string>
     <string name="vm_main_bookmark_links">Bookmarked drive links</string>
     <string name="vm_main_sort_drives">Sort drives</string>
     <string name="vm_main_github_account_failed">Unable to get GitHub account info. Please check your network or reconfigure the Token.</string>

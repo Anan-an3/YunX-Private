@@ -158,6 +158,10 @@ private val threadOptions = listOf(1, 2, 4, 8, 16, 32, 64, 128, 256, 512)
 /** 按平台下载线程数设置项 */
 private data class ThreadPlatform(val platform: String, @StringRes val label: Int)
 
+/** 下载线程「通用」总开关入口：未单独设置的平台跟随它（与重构版一致） */
+private val genericThreadPlatform =
+    ThreadPlatform(DownloadPlatform.GENERIC, R.string.dialog_threads_generic)
+
 private val threadPlatforms = listOf(
     ThreadPlatform(DownloadPlatform.QUARK, R.string.platform_quark),
     ThreadPlatform(DownloadPlatform.UC, R.string.platform_uc),
@@ -1013,43 +1017,48 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(8.dp))
+                    // 通用总开关排第一（与重构版一致）：改它，未单独设置的平台一起变
+                    ThreadSettingRow(
+                        label = stringResource(genericThreadPlatform.label),
+                        subtitle = stringResource(R.string.dialog_threads_generic_desc),
+                        valueText = stringResource(
+                            R.string.dialog_threads_count,
+                            settingsRepo.downloadThreads
+                        ),
+                        enabled = true,
+                        onClick = {
+                            selectedThreadPlatform = genericThreadPlatform
+                            showPlatformThreadDialog = true
+                        }
+                    )
                     threadPlatforms.forEach { item ->
                         val current = settingsRepo.downloadThreadsFor(item.platform)
                         val isXunlei = item.platform == DownloadPlatform.XUNLEI
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(enabled = !isXunlei) {
-                                    selectedThreadPlatform = item
-                                    showPlatformThreadDialog = true
+                        ThreadSettingRow(
+                            label = stringResource(item.label),
+                            subtitle = when {
+                                isXunlei -> {
+                                    val status = if (
+                                        settingsRepo.hasCustomDownloadThreads(item.platform)
+                                    ) {
+                                        stringResource(R.string.dialog_threads_custom)
+                                    } else {
+                                        stringResource(R.string.dialog_threads_default)
+                                    }
+                                    "$status · " +
+                                        stringResource(R.string.dialog_threads_xunlei_hint)
                                 }
-                                .padding(vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(item.label),
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(
-                                text = if (isXunlei) stringResource(R.string.dialog_threads_fixed)
-                                else stringResource(R.string.dialog_threads_count, current),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (isXunlei) {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                } else {
-                                    MaterialTheme.colorScheme.primary
-                                }
-                            )
-                            if (!isXunlei) {
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Icon(
-                                    Icons.Outlined.ChevronRight,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                settingsRepo.hasCustomDownloadThreads(item.platform) ->
+                                    stringResource(R.string.dialog_threads_custom)
+                                else -> stringResource(R.string.dialog_threads_following)
+                            },
+                            valueText = stringResource(R.string.dialog_threads_count, current),
+                            enabled = true,
+                            onClick = {
+                                selectedThreadPlatform = item
+                                showPlatformThreadDialog = true
                             }
-                        }
+                        )
                     }
                 }
             },
@@ -1063,6 +1072,9 @@ fun SettingsScreen(
 
     // 单个平台线程数选择（二级弹窗）
     if (showPlatformThreadDialog) {
+        val isGeneric = selectedThreadPlatform.platform == DownloadPlatform.GENERIC
+        val isXunlei = selectedThreadPlatform.platform == DownloadPlatform.XUNLEI
+        val hasCustom = settingsRepo.hasCustomDownloadThreads(selectedThreadPlatform.platform)
         val current = settingsRepo.downloadThreadsFor(selectedThreadPlatform.platform)
         AlertDialog(
             onDismissRequest = { showPlatformThreadDialog = false },
@@ -1073,6 +1085,45 @@ fun SettingsScreen(
                         .heightIn(max = 320.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
+                    if (!isGeneric) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    settingsRepo.clearCustomDownloadThreads(
+                                        selectedThreadPlatform.platform
+                                    )
+                                    showPlatformThreadDialog = false
+                                }
+                                .padding(vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = !hasCustom,
+                                onClick = {
+                                    settingsRepo.clearCustomDownloadThreads(
+                                        selectedThreadPlatform.platform
+                                    )
+                                    showPlatformThreadDialog = false
+                                }
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = if (isXunlei) {
+                                    stringResource(
+                                        R.string.dialog_threads_restore_default,
+                                        SettingsRepository.DEFAULT_XUNLEI_DOWNLOAD_THREADS
+                                    )
+                                } else {
+                                    stringResource(
+                                        R.string.dialog_threads_follow_generic,
+                                        settingsRepo.downloadThreads
+                                    )
+                                },
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                        }
+                    }
                     threadOptions.chunked(2).forEach { rowValues ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -1081,7 +1132,8 @@ fun SettingsScreen(
                             rowValues.forEach { value ->
                                 RadioThreadRow(
                                     value = value,
-                                    threads = current,
+                                    // 未单独设置时不亮具体档位：生效值来自通用/迅雷默认，不是单独设置
+                                    threads = if (isGeneric || hasCustom) current else -1,
                                     onSelect = { v ->
                                         settingsRepo.setDownloadThreads(selectedThreadPlatform.platform, v)
                                         showPlatformThreadDialog = false
@@ -1396,6 +1448,55 @@ internal fun SettingsItem(
 
 /** 线程数单选行（用于弹窗两列布局，每行占半宽） */
 @Composable
+/** 线程设置列表行：平台名 + 跟随/单独说明（可空）+ 当前生效值 */
+@Composable
+private fun ThreadSettingRow(
+    label: String,
+    subtitle: String?,
+    valueText: String,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyLarge
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Text(
+            text = valueText,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (enabled) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
+        )
+        if (enabled) {
+            Spacer(modifier = Modifier.width(4.dp))
+            Icon(
+                Icons.Outlined.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
 private fun RadioThreadRow(
     value: Int,
     threads: Int,

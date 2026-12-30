@@ -29,12 +29,11 @@ import com.mikepenz.markdown.model.ImageData
 import com.mikepenz.markdown.model.ImageTransformer
 
 /**
- * mikepenz MarkdownText 的自定义 ImageTransformer：README（以及公告正文）里的内嵌图片
+ * mikepenz MarkdownText 的自定义 ImageTransformer：README 等 Markdown 正文里的内嵌图片
  * 走 [RemoteImageLoader]（项目自研 OkHttp 加载器，**不引入 Coil**）。
  *
  * 本对象现在只是「渲染器适配层」——缓存 / 并发限制 / 降采样 / 镜像 / svg 跳过都在
- * [RemoteImageLoader] 里，与普通网络图片（公告封面、头像）共用同一份实现，
- * 这样同一张图在 Markdown 正文与普通 Image 之间不会各存一份 Bitmap。
+ * [RemoteImageLoader] 里。
  *
  * 相对链接已在 ResolveScreen.preprocessReadme 补全为 raw.githubusercontent.com 绝对 URL。
  */
@@ -49,9 +48,9 @@ object GitHubMarkdownImageTransformer : ImageTransformer {
 
     @Composable
     override fun transform(link: String): ImageData? {
-        // ★★ 与 RemoteImage 同一个坑（已踩过）：状态必须用 `remember(link)` 建。
+        // ★★ 状态必须用 `remember(link)` 建（已踩过）。
         //   不能用 `produceState(initialValue, link)` —— 它内部的 remember 不带 key，
-        //   Markdown 渲染器复用同一个槽位渲染另一张图（换公告 / 换 README）时，
+        //   Markdown 渲染器复用同一个槽位渲染另一张图（换 README）时，
         //   状态里还留着上一张图，配合"已有值就跳过加载"就会一直显示旧图。
         val state = remember(link) { mutableStateOf<Bitmap?>(RemoteImageLoader.cached(link)) }
         LaunchedEffect(link) {

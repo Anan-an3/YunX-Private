@@ -58,35 +58,6 @@
     <string name="vm_link_open_disabled_toast">Les liens « %1$s » ne sont plus pris en charge</string>
     <string name="vm_link_open_settings_failed">Impossible d\'ouvrir les réglages système. Allez dans « Infos sur l\'application → Ouverture par défaut » pour associer les domaines manuellement.</string>
 
-    <!-- Annonces -->
-    <string name="vm_announcements_title">Annonces</string>
-    <string name="vm_announcement_detail_title">Détails de l\'annonce</string>
-    <string name="vm_announcement_refresh">Actualiser les annonces</string>
-    <string name="vm_announcement_pinned">Annonce épinglée</string>
-    <string name="vm_announcement_pinned_short">Épinglée</string>
-    <string name="vm_announcement_latest">Dernière annonce</string>
-    <string name="vm_announcement_publisher_fallback">Annonce</string>
-    <string name="vm_announcement_avatar_fallback">A</string>
-    <string name="vm_announcement_no_content">(Cette annonce n\'a pas de contenu)</string>
-    <string name="vm_announcement_images">Images</string>
-    <string name="vm_announcement_image_count">%1$d images</string>
-    <string name="vm_announcement_last_updated">Dernière mise à jour %1$s</string>
-    <string name="vm_announcement_last_updated_author">Dernière mise à jour %1$s · par %2$s</string>
-    <string name="vm_announcement_cover_image">Image de couverture</string>
-    <string name="vm_announcement_image">Image de l\'annonce</string>
-    <string name="vm_announcement_cover">Couverture</string>
-    <string name="vm_announcement_close">Fermer</string>
-    <string name="vm_announcement_view_detail">Voir les détails</string>
-    <string name="vm_announcement_mark_all_read">Tout marquer comme lu</string>
-    <string name="vm_announcement_empty_title">Aucune annonce pour le moment</string>
-    <string name="vm_announcement_empty_desc">Les nouvelles annonces apparaîtront ici</string>
-    <string name="vm_announcement_load_failed">Échec du chargement des annonces</string>
-    <string name="vm_announcement_refresh_failed">Échec de l\'actualisation des annonces : %1$s</string>
-    <string name="vm_announcement_load_failed_detail">Échec du chargement des annonces : %1$s</string>
-    <string name="vm_announcement_load_more_failed">Échec du chargement supplémentaire : %1$s</string>
-    <string name="vm_announcement_marked_read_count">%1$d annonces marquées comme lues</string>
-    <string name="vm_announcement_no_unread">Aucune annonce non lue</string>
-
     <!-- Mise à jour -->
     <string name="vm_update_new_version">Nouvelle version disponible</string>
     <string name="vm_update_prerelease">Préversion</string>
@@ -165,8 +136,6 @@
     <string name="vm_main_github_token_invalid_cleared">Le GitHub Token est invalide ou expiré. Il a été effacé automatiquement et la limite anonyme restaurée. Veuillez le configurer à nouveau.</string>
     <string name="vm_main_verify_done_logging_in">Vérification terminée, connexion automatique…</string>
     <string name="vm_main_verify_incomplete">Vérification incomplète. Veuillez réessayer.</string>
-    <string name="vm_main_announcements_unread">Annonces (%1$d non lues)</string>
-    <string name="vm_main_announcements">Annonces</string>
     <string name="vm_main_bookmark_links">Liens de drives en favoris</string>
     <string name="vm_main_sort_drives">Trier les drives</string>
     <string name="vm_main_github_account_failed">Impossible d\'obtenir les informations du compte GitHub. Vérifiez votre réseau ou reconfigurez le Token.</string>

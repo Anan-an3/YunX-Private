@@ -116,7 +116,7 @@
 
     <string name="settings_download_engine_desc_gopeed">Moteur Gopeed (cœur gomobile intégré, écrit dans des chemins réels)</string>
     <string name="settings_download_engine_desc_builtin">Téléchargeur segmenté intégré (par défaut, enregistre via SAF/MediaStore)</string>
-    <string name="settings_download_threads_desc">Concurrence des segments par stockage (32 par défaut, max 512)</string>
+    <string name="settings_download_threads_desc">Réglage général global + concurrence des segments par stockage (32 par défaut, max 512)</string>
     <string name="settings_download_dir_desc_engine">Gopeed : %1$s</string>
     <string name="settings_download_dir_desc_engine_default">Dossier Gopeed par défaut %1$s (toucher pour personnaliser)</string>
     <string name="settings_download_dir_desc_custom">Personnalisé : %1$s</string>
@@ -203,9 +203,16 @@
     <string name="dialog_disable_debug_message">La désactivation efface tous les journaux de débogage enregistrés, sans possibilité de retour ; « SHA-256 complet » sera aussi désactivé (à réactiver manuellement après avoir réactivé le débogage). Désactiver ?</string>
     <string name="action_close_and_clear">Désactiver et effacer</string>
     <string name="dialog_threads_title">Threads de téléchargement</string>
-    <string name="dialog_threads_hint">Définir la concurrence des segments par stockage ; plus de threads n\'est pas toujours mieux — ajustez si besoin</string>
-    <string name="dialog_threads_fixed">8 threads fixes</string>
+    <string name="dialog_threads_hint">Définissez d’abord le nombre général ; les stockages sans réglage propre le suivent. Plus de threads n’est pas toujours mieux</string>
+    <string name="dialog_threads_xunlei_hint">8 threads recommandés ; au-delà, le CDN peut refuser les requêtes Range</string>
+    <string name="dialog_threads_default">Par défaut</string>
+    <string name="dialog_threads_restore_default">Rétablir le défaut (%1$d threads)</string>
     <string name="dialog_threads_count">%1$d threads</string>
+    <string name="dialog_threads_generic">Général (réglage global)</string>
+    <string name="dialog_threads_generic_desc">Les stockages sans réglage propre utilisent ce nombre de threads</string>
+    <string name="dialog_threads_following">Suit le réglage général</string>
+    <string name="dialog_threads_custom">Réglage propre</string>
+    <string name="dialog_threads_follow_generic">Suivre le général (%1$d threads)</string>
     <string name="dialog_platform_threads_title">Threads %1$s</string>
     <string name="loading_exporting_auth">Exportation des identifiants…</string>
     <string name="loading_importing_auth">Importation des identifiants…</string>

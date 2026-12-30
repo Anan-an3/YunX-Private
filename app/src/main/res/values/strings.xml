@@ -148,7 +148,7 @@
     <!-- ================= 设置页行描述 ================= -->
     <string name="settings_download_engine_desc_gopeed">Gopeed 引擎（内置 gomobile 核心，按真实路径落盘）</string>
     <string name="settings_download_engine_desc_builtin">内置分片下载器（默认，走 SAF/MediaStore 保存）</string>
-    <string name="settings_download_threads_desc">按网盘分别设置分片并发数（默认 32，最高 512）</string>
+    <string name="settings_download_threads_desc">通用总开关 + 按网盘单独设置分片并发数（默认 32，最高 512）</string>
     <string name="settings_download_dir_desc_engine">Gopeed：%1$s</string>
     <string name="settings_download_dir_desc_engine_default">Gopeed 默认 %1$s（点击自定义）</string>
     <string name="settings_download_dir_desc_custom">已自定义：%1$s</string>
@@ -238,9 +238,16 @@
     <string name="dialog_disable_debug_message">关闭后会清空已记录的全部下载调试日志，且无法恢复；「全量 SHA-256」也会被一并关闭（下次开启下载调试后需手动重新开启）。确定要关闭吗？</string>
     <string name="action_close_and_clear">关闭并清空</string>
     <string name="dialog_threads_title">下载线程数</string>
-    <string name="dialog_threads_hint">按网盘分别设置分片并发数；线程数不是越多越好，适当调整</string>
-    <string name="dialog_threads_fixed">固定 8 线程</string>
+    <string name="dialog_threads_hint">先设通用线程数，未单独设置的平台跟随通用；线程数不是越多越好，适当调整</string>
+    <string name="dialog_threads_xunlei_hint">建议保持 8 线程，过高可能被 CDN 拒绝 Range</string>
+    <string name="dialog_threads_default">默认</string>
+    <string name="dialog_threads_restore_default">恢复默认（%1$d 线程）</string>
     <string name="dialog_threads_count">%1$d 线程</string>
+    <string name="dialog_threads_generic">通用（总开关）</string>
+    <string name="dialog_threads_generic_desc">未单独设置的平台使用这个线程数</string>
+    <string name="dialog_threads_following">跟随通用</string>
+    <string name="dialog_threads_custom">单独设置</string>
+    <string name="dialog_threads_follow_generic">跟随通用（%1$d 线程）</string>
     <string name="dialog_platform_threads_title">%1$s线程数</string>
     <string name="loading_exporting_auth">正在导出认证…</string>
     <string name="loading_importing_auth">正在导入认证…</string>

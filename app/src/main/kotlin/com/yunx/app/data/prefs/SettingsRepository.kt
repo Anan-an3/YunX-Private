@@ -29,22 +29,49 @@ class SettingsRepository(context: Context) {
     private val prefs = context.applicationContext
         .getSharedPreferences("yunx_settings", Context.MODE_PRIVATE)
 
-    /** 下载线程数（通用/手动添加，分片并发数），默认 32，上限 512（真实并发另见 [MAX_DOWNLOAD_THREADS] 的说明） */
+    /**
+     * 下载线程数「通用」值（总开关）：手动添加与未单独设置的平台都跟随它。
+     * 默认 32，上限 512（真实并发另见 [MAX_DOWNLOAD_THREADS] 的说明）。
+     */
     var downloadThreads: Int
-        get() = downloadThreadsFor(DownloadPlatform.GENERIC)
+        get() = prefs.getInt(prefsKey(DownloadPlatform.GENERIC), DEFAULT_DOWNLOAD_THREADS)
+            .coerceIn(1, MAX_DOWNLOAD_THREADS)
         set(value) = setDownloadThreads(DownloadPlatform.GENERIC, value)
 
-    /** 获取指定平台的下载线程数；迅雷固定 8，其余默认 32、上限 512 */
+    /**
+     * 获取指定平台实际生效的下载线程数：平台单独设置过则用单独值；
+     * 未单独设置时，迅雷用建议默认值 8（不跟随通用，避免默认跳到 32），
+     * 其余平台跟随通用总开关。
+     * 旧版本已存的 `download_threads_<platform>` 视为单独设置，行为不变。
+     */
     fun downloadThreadsFor(platform: String): Int {
-        if (platform == DownloadPlatform.XUNLEI) return XUNLEI_DOWNLOAD_THREADS
+        if (platform.isBlank() || platform == DownloadPlatform.GENERIC) return downloadThreads
+        if (!prefs.contains(prefsKey(platform))) {
+            return if (platform == DownloadPlatform.XUNLEI) {
+                DEFAULT_XUNLEI_DOWNLOAD_THREADS
+            } else {
+                downloadThreads
+            }
+        }
         return prefs.getInt(prefsKey(platform), DEFAULT_DOWNLOAD_THREADS)
             .coerceIn(1, MAX_DOWNLOAD_THREADS)
     }
 
-    /** 设置指定平台的下载线程数；迅雷不可修改（上限见 [MAX_DOWNLOAD_THREADS]） */
+    /** 该平台是否单独设置过线程数（通用恒为 false：它是总开关本身） */
+    fun hasCustomDownloadThreads(platform: String): Boolean =
+        platform.isNotBlank() &&
+            platform != DownloadPlatform.GENERIC &&
+            prefs.contains(prefsKey(platform))
+
+    /** 设置通用或指定平台的下载线程数，迅雷同样可自定义（上限见 [MAX_DOWNLOAD_THREADS]） */
     fun setDownloadThreads(platform: String, value: Int) {
-        if (platform == DownloadPlatform.XUNLEI) return
         prefs.edit().putInt(prefsKey(platform), value.coerceIn(1, MAX_DOWNLOAD_THREADS)).apply()
+    }
+
+    /** 清除平台单独设置：迅雷恢复默认 8，其余平台恢复跟随通用总开关；通用无单独设置可清 */
+    fun clearCustomDownloadThreads(platform: String) {
+        if (!hasCustomDownloadThreads(platform)) return
+        prefs.edit().remove(prefsKey(platform)).apply()
     }
 
     private fun prefsKey(platform: String): String =
@@ -464,7 +491,8 @@ class SettingsRepository(context: Context) {
          * 旧版本存过 128/256/512 的用户现在能真正用上这些档位。
          */
         const val MAX_DOWNLOAD_THREADS = 512
-        const val XUNLEI_DOWNLOAD_THREADS = 8
+        /** 迅雷未单独设置时的建议默认值（过高可能被 CDN 拒绝 Range） */
+        const val DEFAULT_XUNLEI_DOWNLOAD_THREADS = 8
         const val DEFAULT_MAX_CONCURRENT_DOWNLOADS = 3
         const val DEFAULT_DOWNLOAD_RETRY_COUNT = 3
         const val DEFAULT_PROXY_PORT = 7890

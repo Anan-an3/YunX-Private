@@ -115,7 +115,7 @@
 
     <string name="settings_download_engine_desc_gopeed">Gopeed エンジン（内蔵 gomobile コア、実パスに保存）</string>
     <string name="settings_download_engine_desc_builtin">内蔵分割ダウンローダー（既定、SAF/MediaStore で保存）</string>
-    <string name="settings_download_threads_desc">ストレージごとに分割の同時実行数を設定（既定 32、最大 512）</string>
+    <string name="settings_download_threads_desc">共通の全体設定 + ストレージごとの分割同時実行数（既定 32、最大 512）</string>
     <string name="settings_download_dir_desc_engine">Gopeed：%1$s</string>
     <string name="settings_download_dir_desc_engine_default">Gopeed の既定 %1$s（タップで変更）</string>
     <string name="settings_download_dir_desc_custom">カスタム：%1$s</string>
@@ -202,9 +202,16 @@
     <string name="dialog_disable_debug_message">オフにすると記録済みのデバッグログが消去され、元に戻せません。「全体 SHA-256」も同時にオフになります（再度デバッグをオンにした後、手動で有効にしてください）。オフにしますか？</string>
     <string name="action_close_and_clear">オフにして消去</string>
     <string name="dialog_threads_title">ダウンロードのスレッド数</string>
-    <string name="dialog_threads_hint">ストレージごとに分割の同時実行数を設定します。スレッド数は多いほど良いわけではないので適宜調整してください</string>
-    <string name="dialog_threads_fixed">8 スレッド固定</string>
+    <string name="dialog_threads_hint">まず共通スレッド数を設定し、個別設定のないストレージはそれに従います。スレッド数は多いほど良いわけではありません</string>
+    <string name="dialog_threads_xunlei_hint">8 スレッド推奨。高すぎると CDN に Range を拒否される場合があります</string>
+    <string name="dialog_threads_default">デフォルト</string>
+    <string name="dialog_threads_restore_default">デフォルトに戻す（%1$d スレッド）</string>
     <string name="dialog_threads_count">%1$d スレッド</string>
+    <string name="dialog_threads_generic">共通（全体設定）</string>
+    <string name="dialog_threads_generic_desc">個別設定のないプラットフォームはこのスレッド数を使用します</string>
+    <string name="dialog_threads_following">共通設定に従う</string>
+    <string name="dialog_threads_custom">個別設定</string>
+    <string name="dialog_threads_follow_generic">共通設定に従う（%1$d スレッド）</string>
     <string name="dialog_platform_threads_title">%1$s のスレッド数</string>
     <string name="loading_exporting_auth">認証情報を書き出しています…</string>
     <string name="loading_importing_auth">認証情報を読み込んでいます…</string>

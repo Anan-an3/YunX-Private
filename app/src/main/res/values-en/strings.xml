@@ -115,7 +115,7 @@
 
     <string name="settings_download_engine_desc_gopeed">Gopeed engine (built-in gomobile core, writes to real paths)</string>
     <string name="settings_download_engine_desc_builtin">Built-in chunked downloader (default, saves via SAF/MediaStore)</string>
-    <string name="settings_download_threads_desc">Chunk concurrency per drive (default 32, max 512)</string>
+    <string name="settings_download_threads_desc">General master switch + per-drive chunk concurrency (default 32, max 512)</string>
     <string name="settings_download_dir_desc_engine">Gopeed: %1$s</string>
     <string name="settings_download_dir_desc_engine_default">Gopeed default %1$s (tap to customize)</string>
     <string name="settings_download_dir_desc_custom">Custom: %1$s</string>
@@ -202,9 +202,16 @@
     <string name="dialog_disable_debug_message">Turning this off clears all recorded download debug logs and cannot be undone; “Full SHA-256” will also be turned off (re-enable it manually after turning download debug back on). Turn it off?</string>
     <string name="action_close_and_clear">Turn off and clear</string>
     <string name="dialog_threads_title">Download threads</string>
-    <string name="dialog_threads_hint">Set chunk concurrency per drive; more threads is not always better — tune as needed</string>
-    <string name="dialog_threads_fixed">Fixed 8 threads</string>
+    <string name="dialog_threads_hint">Set the general thread count first; drives without their own setting follow it. More threads is not always better</string>
+    <string name="dialog_threads_xunlei_hint">Keeping 8 threads is recommended; higher values may have Range requests refused by the CDN</string>
+    <string name="dialog_threads_default">Default</string>
+    <string name="dialog_threads_restore_default">Restore default (%1$d threads)</string>
     <string name="dialog_threads_count">%1$d threads</string>
+    <string name="dialog_threads_generic">General (master switch)</string>
+    <string name="dialog_threads_generic_desc">Drives without their own setting use this thread count</string>
+    <string name="dialog_threads_following">Following general</string>
+    <string name="dialog_threads_custom">Set individually</string>
+    <string name="dialog_threads_follow_generic">Follow general (%1$d threads)</string>
     <string name="dialog_platform_threads_title">%1$s threads</string>
     <string name="loading_exporting_auth">Exporting credentials…</string>
     <string name="loading_importing_auth">Importing credentials…</string>

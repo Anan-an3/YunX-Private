@@ -76,16 +76,6 @@
     <string name="er_lanzou_credential_invalid">Les identifiants Lanzou Cloud sont invalides. Veuillez réessayer</string>
     <string name="er_xunlei_captcha_method_mismatch">Le code de vérification ne correspond pas à la méthode de connexion actuelle. Veuillez vous reconnecter à la version web de Xunlei</string>
     <string name="er_xunlei_web_login_expired">La connexion web Xunlei a expiré. Veuillez vous reconnecter depuis la page de connexion Xunlei</string>
-    <string name="er_announcement_empty_response">Réponse vide (HTTP %1$d)</string>
-    <string name="er_announcement_network_error">Erreur réseau</string>
-    <string name="er_announcement_bad_response">Format de réponse inattendu</string>
-    <string name="er_announcement_request_failed">Échec de la requête</string>
-    <string name="er_announcement_empty_data">Les données de réponse sont vides</string>
-    <string name="er_announcement_parse_failed">Échec de l\'analyse des données</string>
-    <string name="er_time_just_now">À l\'instant</string>
-    <string name="er_time_minutes_ago">Il y a %1$d min</string>
-    <string name="er_time_hours_ago">Il y a %1$d h</string>
-    <string name="er_time_days_ago">Il y a %1$d jours</string>
     <string name="er_baidu_default_nickname">Utilisateur Baidu</string>
     <string name="er_c139_default_nickname">Utilisateur 139</string>
     <string name="er_guangya_default_nickname">Utilisateur GuangYa</string>

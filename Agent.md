@@ -63,10 +63,6 @@ app/src/main/kotlin/com/yunx/app/
 │   │   ├── DownloadSaver.kt / DownloadService.kt（前台服务）
 │   │   └── DownloadPlatform.kt  # ★ 平台标识字符串常量
 │   ├── security/CredentialCipher.kt    # ★ 凭证读写入口：明文直存 + 旧密文只读解密（见 §3.36）
-│   ├── announcement/            # ★ 应用内公告（远程列表 + 本地已读记录，见 §3.35）
-│   │   ├── AnnouncementApi.kt   # 公开接口客户端（列表 / 详情；列表接口有副作用，勿轮询）
-│   │   ├── AnnouncementReadStore.kt  # 已读口径的唯一真源（服务端没有已读接口）
-│   │   └── AnnouncementTime.kt  # UTC ISO 8601 → 本地时间（**不用 java.time**，minSdk 24）
 │   ├── upload/                  # ★ 上传引擎（SAF 区间流 + 分块/进度/取消 + OSS/S3 签名，见 §3.45）
 │   │   ├── UploadSource.kt / UploadIo.kt
 │   │   ├── UploadSigning.kt     # 纯函数：hex / Base64 / HMAC / OSS V1 / 迅雷 gcid
@@ -84,7 +80,7 @@ app/src/main/kotlin/com/yunx/app/
     ├── login/                   # 各平台登录页
     ├── viewmodel/               # 每个功能一个 ViewModel + 内嵌 Factory
     ├── components/ items/       # 可复用小组件
-    │   └── RemoteImageLoader.kt / RemoteImage.kt   # ★ 列表/公告/Markdown 的网络图片加载器（OkHttp，见 §3.35；预览另有 Coil，见 §3.42）
+    │   └── RemoteImageLoader.kt   # ★ Markdown 的网络图片加载器（OkHttp，见 §3.35；预览另有 Coil，见 §3.42）
     └── theme/                   # Color / Type / Theme / ThemeController
 ```
 
@@ -1261,157 +1257,23 @@ dismissOnClickOutside = false))`，25MB 的下载不该被一次误触甩掉；�
 
 ---
 
-### 3.35 应用内公告（远程列表 / 启动弹窗 / 未读角标）
+### 3.35 网络图片加载：不加新依赖，复用 README 那一套
 
-后端是一个独立的公告服务（当前是 **PHP + SQLite 虚拟主机版**，域名 `http://yunx.cyqawa.os.kg`；
-接口路径 / 参数 / 响应结构 / 错误码与原 Cloudflare Workers 版**完全一致**，只有域名与协议变了）。
-客户端只用**两个公开接口**：`GET /api/v1/announcements?page=&pageSize=`（列表，**不含正文**）与
-`GET /api/v1/announcements/{id}`（详情，含正文）。管理端 `/api/v1/admin/**` 需要 ADMIN_TOKEN，
-客户端**一律不碰**。
-
-★ **HTTP 明文与「全局禁明文」的冲突（换域名时必须一起动）**：服务端当前是 http，而
-`res/xml/network_security_config.xml` 的 base-config 是 `cleartextTrafficPermitted="false"`
-（全项目策略）—— 不放行的话 OkHttp 直接抛 `CLEARTEXT communication to … not permitted by network
-security policy`，表现是公告**永远加载失败**（启动弹窗与未读角标都不出现，日志里那条 E 级就是它）。
-所以那里为 `yunx.cyqawa.os.kg` 开了一条 `<domain-config cleartextTrafficPermitted="true">` 例外：
-**后端上 HTTPS 后要同时删掉它、并把 `AnnouncementApi.BASE_URL` 改回 https**。
-**绝不要**把 base-config 全局放开明文 —— 网盘 CDN / 更新下载 / 图床都会被降级到 http。
-图床是**另一个域名**：http 图床同样要在那条 domain-config 里加一行（https 图床不用管），
-没放行的 http 图床会加载失败（占位色 + 破图兜底，不崩）。
-
-**三条接口口径（写错就是线上问题）**：
-1. 成功与否看响应体的 `success` 字段，**不要只看 HTTP 状态码**（业务失败与 HTTP 错误码是分离的，
-   非 2xx 也可能带合法 JSON 的失败原因，所以先读 body 再判 `success`）；
-2. ★ **列表接口有副作用**：每次成功调用都会计入服务端当日「客户端启动数」⇒ **禁止轮询**。
-   调用点只有两处：启动检查一次、用户在列表页手动刷新 / 翻页；
-3. 详情接口会让 `viewCount` +1（预期行为）⇒ `AnnouncementViewModel` 里按 id **缓存详情**，
-   同一会话同一条公告只请求一次（进详情、返回、再进都不会重复 +1）。
-   ★ 但**刷新必须让缓存作废**，否则「服务端改了正文 → 刷新 → 再进详情」看到的还是旧内容
-   （已踩过）：列表刷新 `refresh()` 先 `detailCache.clear()`；详情页右上角的刷新走
-   `reloadCurrentDetail()` —— 刻意**不复用 `openDetail`**（那条路会把状态切成 `Loading`，页面闪一下加载态），
-   保留旧内容、拿到新数据再整体替换，失败只弹 Snackbar 不把已有内容换成错误页。
-   两处的代价都是 `viewCount` 再 +1，属用户主动刷新的预期行为。
-
-**列表页大小固定 100（接口上限）**：启动检查就一次取满，于是「未读角标」与「启动弹窗候选」的口径
-= **全部公告**而不是前 20 条；只有公告总数超过 100 条时列表页底部才会出现「加载更多」（同一 pageSize
-翻第二页，分页口径一致）。翻页合并时按 id 去重（翻页期间若有新公告插入，服务端分页可能返回重复项）。
-
-**已读口径完全由客户端维护**（服务端没有已读接口）：`AnnouncementReadStore` 用 SharedPreferences
-存一个 JSON 数组（最新的在前，上限 500 条，超出从最旧的丢；不为它建 Room 表 —— 只是一堆 id，
-没有查询需求）。**打开详情** 或 **关掉启动弹窗** 都算已读。角标数字 = 已加载到的公告里未读的条数。
-
-**启动弹窗候选**（`AnnouncementViewModel.pickPopupCandidate`）：
-1. 有未读的**置顶**公告 → 弹它（服务端已把置顶排在最前，取第一条未读置顶即可）；
-2. 否则弹**最新的一条未读** —— ★ 不能直接拿列表首条：首条可能是「已读的置顶公告」，
-   这时要按生效时间（`publishAt`，为 null 表示立即发布 ⇒ 退回 `createdAt`）取未读里的最大值；
-3. 全部已读 → 不弹。
-启动检查失败**静默**（与更新检查同一口径，只打 `YunX-Announce` 的 E 级日志），
-用户点进公告页时会再拉一次，那时才把错误页显示出来。
-
-**入口与共享元素**：顶栏右上角、收藏图标**左侧**（收藏只在解析页出现，公告是全局入口）。
-未读 > 0 时叠一颗红点角标（>99 显示 `99+`）——★ 角标是 `Surface` + `Text` 手搓的，
-**没有用 `BadgedBox`**：要自己控偏移与最小尺寸，也不想跟着 alpha 版组件 API 走；
-公告页打开期间不显示角标（`overlayRoute == null` 才画）。
-★★ **角标必须画在 `IconButton` 外面**（外层再套一个同为 48dp 的 `Box`）：
-material3 的 `IconButton` 内部自带 `.clip(CircleShape)`（那颗 40dp 的圆形水波纹 StateLayer），
-角标只要超出这颗圆就被切掉 —— 实测症状是「红点被切成水滴形」（已踩过）。
-外层 Box 不裁剪、尺寸与 `IconButton` 一致，仍是同一个 48dp 点击区；角标自身没有 pointerInput，
-点在角标上事件照旧落到 `IconButton`，不影响点击。
-共享元素分三层，各管一段、互不干扰：
-- 外层：顶栏公告图标 ↔ 公告整页，key = `OVERLAY_KEY_ANNOUNCEMENTS`（与收藏页同一手法）；
-- 内层：列表项 ↔ 详情页，key = `announcementSharedKey(id)`，在 `AnnouncementScreen` 里**再套一层
-  `SharedTransitionLayout`** —— 共享元素只在**同一个** layout 作用域内匹配，套一层就天然隔离了。
-  ★ 容器变换必须 `resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds`：
-  列表项很窄、详情页是整屏，默认的 `ScaleToBounds` 会把详情页整体缩放（文字被拉伸）。
-  「列表 ↔ 详情」仍用 MainScreen 那套**两个 AnimatedVisibility 互斥 + 「正在展示的 id」延迟清空**的写法
-  （不用 AnimatedContent），但有两条硬要求，**别搞反**：
-  ① 退出时长必须 ≥ 300ms，否则退出动画一结束内容就被移出组合、回收形变被截断；
-  ② ★ `visible` 只能用**真实状态**（`detailId != null` / `detailId == null`）；那个「正在展示的 id」
-     （`shownDetailId`）**永远不清空**，它的唯一用途是「退出期间渲染哪一页」。
-     拿它当 `visible` 会让详情页**关不掉**（已踩过）：点返回 → 列表淡入、详情却仍「可见」
-     ⇒ 动画一结束就闪回详情页；而此时 `detailId` 已经是 null，详情页那个返回按钮再点就是空操作
-     ⇒ 观感是「返回按钮点不动了」。进入方向还要在点击处把两个状态**一起写死**，
-     否则详情页被打开的首帧没有形变目标（只靠 `LaunchedEffect` 会晚一帧）。
-- 内层再往下：详情页**图集缩略图 ↔ 全屏看图**，key = `announcementImageSharedKey(公告 id, 图集下标)`。
-  源在详情页那个 AnimatedVisibility 里、目标在看图页那个 AnimatedVisibility 里，**同一个作用域**即可匹配
-  （不必再套一层 layout）。可见性/退出同上面②：`viewerIndex` 管开关、`shownViewerIndex` 只管渲染哪一张，
-  进入时两个状态一起写。第三层叠在详情页之上（同一个 `SharedTransitionLayout` 里**后写的 AnimatedVisibility**），
-  黑底必须**不透明**：形变结束后缩略图那一份其实也被同步放大到整屏，不透明底把它盖住，否则透出重影。
-  ★★ **源侧也必须跟着进/退场**（缩略图包一层 `AnimatedVisibility(visible = !正在看这一张)`），
-    否则动画完全不生效：边界动画只认「**一个 outgoing + 一个 incoming**」——`BoundsAnimation.target`
-    取的就是 `AnimatedVisibility.transition.targetState`，安静留在树里的缩略图 target 也是 true，
-    于是状态机 `enabledEntries.fastFirstOrNull { it.target }` 会挑到**先注册的缩略图**当目标边界
-    （而它的边界永远不变）⇒ 实测表现就是"过渡根本没生效"（已踩过）。
-    让缩略图淡出后：点开时缩略图 outgoing（初始边界）、全屏图 incoming（目标边界）；关回来时角色互换，
-    两个方向都对。缩略图的 AnimatedVisibility 放在**定尺寸外框里面**，布局尺寸因此不变、列表不抖。
-  ★ 全屏看图**刻意不做左右滑动翻页**：翻页会让「当前这张」的 key 每滑一次就换一个，
-  源/目标在下标之间反复重新匹配，最容易抖/串图；「一次看一张、关掉再点下一张」时源和目标全程是同一条。
-  ★ 全屏看图的**缩放/平移只能加在共享元素内部**（`sharedBounds.fillMaxSize().graphicsLayer(...)`）：
-    共享元素的形变本身就是靠 layer 位移 + 缩放实现的，加在外面会跟它打架。手势自研、不引第三方库：
-    `detectTransformGestures`（双指缩放 + 单指拖动；以双指中心为锚点缩放
-    `o' = (g-c) - (g-c-o) * (s'/s) + pan`，因为 `graphicsLayer` 是绕**中心**缩放的）与
-    `detectTapGestures`（未放大时单击=关闭、放大时单击=复位、双击在 1x ↔ 2.5x 之间切换）两个
-    `pointerInput` 并存；平移量按容器边界夹住，图不会被拖出黑边；换图（url 变）时缩放状态归零。
-
-**图片：不加新依赖，复用 README 那一套**。`GitHubMarkdownImageTransformer` 里的加载逻辑已抽成
-`RemoteImageLoader`（OkHttp + 内存 LRU 128 张 + `Semaphore(4)` + 总像素降采样 + svg 跳过 + GitHub 镜像），
-Markdown 渲染器与普通图片（`RemoteImage`：公告封面 / 头像 / 正文图集）**共用同一份缓存**；
+`GitHubMarkdownImageTransformer` 里的加载逻辑已抽成 `RemoteImageLoader`
+（OkHttp + 内存 LRU 128 张 + `Semaphore(4)` + 总像素降采样 + svg 跳过 + GitHub 镜像）；
 `GitHubMarkdownImageTransformer` 现在只是「渲染器适配层」（`mirrorPrefix` 转发给加载器）。
-列表 / 公告 / Markdown 的图片**一律走这套**，不要再引别的图片库。**唯一例外是 §3.42**：
+Markdown 的图片**一律走这套**，不要再引别的图片库。**唯一例外是 §3.42**：
 `ui/preview` 用 Coil 3 加载带逐请求请求头的原图与多图翻页，文件列表行的缩略图（`ShareFile.thumbnail`）
 同样用 Coil —— 两者都要按条目/按图带 `Referer`/`Cookie`/`UA`，`RemoteImageLoader` 那套没有逐请求头。
-★ `RemoteImage` 的尺寸只有两种给法，别混：
-1. **固定尺寸**（头像 / 列表缩略图 / **弹窗封面**）：调用方传 `Modifier.size(...)` 或 `height(...)`，
-   宽高必须**都有界**（`Image` 在无界高度下会退化成图片固有尺寸，长图糊一屏）；
-2. **只给宽度**：传 `Modifier.fillMaxWidth()` 且 `autoHeight = true`，内部用 `BoxWithConstraints`
-   拿可用宽度、按位图比例算高度、再用调用方的 `heightIn(max = …)` 夹一次，最后 `Modifier.size(w, h)`。
-★ **不要用 `fillMaxWidth` + `heightIn(max)` + `Modifier.aspectRatio` 这组写法**（已踩过）：
-   公告弹窗封面就是它 —— 实测图片远超 180dp 上限、把标题和摘要压成一团，观感是「弹窗图片显示异常」。
-   判断有界性也别拿 `maxWidth == Dp.Infinity` 比：无界时 `BoxWithConstraints` 给的是一个巨大的**有限** Dp，
-   要用 `constraints.hasBoundedWidth/Height`。
-★ 弹窗里的图**一律走固定高度**（公告弹窗封面 180dp + `Crop`）：弹窗高度必须可预期，
-   按图片原始比例的话一张方图就能把弹窗撑满、把正文挤掉；想看全图点进详情页。
-★ 详情页的图**全部收进正文下面的图集**（`announcementGallery` + `AnnouncementGalleryImage`），
-   封面不再单独压在标题下：接口只给「封面 `coverImage`」+「正文图集 `images`」两块，没有统一图片数组
-   ⇒ 「封面也算图集一张」这件事在前端拼：**封面排第 1 位并打「封面」标签**（`AnnouncementChip`，
-   实心 primary 才在任何底图上都看得清），正文图按服务端顺序跟在后面，空串过滤、封面同时出现在
-   `images` 里时**去重**（否则详情页出现两张一样的图）。
-   下标口径只有 `announcementGallery` 一个来源：全屏看图的下标和共享元素 key 的下标都用它的下标，别再各算一套。
-   ★ 排布分两种（`hero` 参数，共享元素与 key 是同一套）：**只有一张**时铺满宽度、按原图比例完整显示
-   （"有封面、没正文图"是最常见的公告，缩成小方块等于白丢信息）；**多张**才横向 `LazyRow`
-   （132dp 正方形 `Crop`，原图比例差异大，`Fit` 会让行高参差不齐）。
-★ 参与共享元素的图片**尺寸必须由约束决定，不能写死 `size`**：`RemeasureToBounds` 形变时会用
-   **动画中的尺寸**去重新测量内容（这是它和 `ScaleToBounds` 的区别），写死尺寸的话内容不会跟着放大。
-   正确写法是两层：外层给尺寸（多图用 `Modifier.size(132.dp)`、单图用 `fillMaxWidth`）把**布局**尺寸钉住
-   （横向列表不会因为某一项"变大"而抖动），内层 `fillMaxSize()` / `fillMaxWidth()` + `then(sharedBounds…)`
-   当共享元素本体；全屏看图侧则直接 `sharedBounds.fillMaxSize()`（配 `Fit`，内容每帧正好等于形变框）。
-★ 全屏看图是**深色底**：`RemoteImage` 的占位底色要传 `placeholderColor = Color.Transparent`，
-   默认的 `surfaceVariant` 会在纯黑上显示成一块灰板（`contentScale = Fit` 的留白处也应当是黑底）。
+
 ★★ **`produceState(initialValue, key)` 的 `remember` 不带 key ⇒ 绝不要用它加载「会变的 URL」**（已踩过）：
-   它的实现就是 `remember { mutableStateOf(initialValue) }`，key 变了状态里仍是**上一张图**；
-   加载逻辑若再写成「已有值就跳过加载」，新图就永远不会请求 ⇒ 打开公告 A 再打开公告 B，
-   B 的封面 / 头像 / 正文图全是 A 的（**文字是直接传参所以正常**，很容易误判成"数据串了"）。
-   必现路径：详情命中 `detailCache` 时不经过 Loading 分支，详情页整棵 `LazyColumn` 原地换内容。
-   正确写法（`RemoteImage` 与 `GitHubMarkdownImageTransformer` 都已这么改）：
-   `remember(link) { mutableStateOf<Bitmap?>(cached(link)) }` + `LaunchedEffect(link) { … }` ——
-   URL 一变状态就同步重建：旧图立刻消失、缓存命中直接出图、失败只留占位色。
-   同理，详情页的 `LazyListState` 要按公告 id `scrollToItem(0)`，否则复用槽位时会继承上一条的滚动位置。
+它的实现就是 `remember { mutableStateOf(initialValue) }`，key 变了状态里仍是**上一张图**；
+加载逻辑若再写成「已有值就跳过加载」，新图就永远不会请求。
+正确写法（`GitHubMarkdownImageTransformer` 已这么改）：
+`remember(link) { mutableStateOf<Bitmap?>(cached(link)) }` + `LaunchedEffect(link) { … }` ——
+URL 一变状态就同步重建：旧图立刻消失、缓存命中直接出图、失败只留占位色。
 
-**正文渲染不用 WebView**：走 mikepenz GFM 渲染器（与 README 预览同一套 + `compactMarkdownTypography()`），
-`content` 里的 HTML 片段只会当普通文本显示。这样**没有脚本执行面**（XSS / CSP 都不用自己扛），
-代价是 HTML 不解析 —— 这是刻意的取舍，别为了「支持 HTML」换成 WebView。
-图片的明文口径见本节开头：API 域名已在 network_security_config 放行，图床域名要单独放行（或用 https）。
-
-**时间**：服务端统一 UTC ISO 8601。★ **不用 `java.time`**（minSdk 24 没有，也没开 core library
-desugaring），统一走 `AnnouncementTime.kt` 的 `SimpleDateFormat`；`'Z'` 是字面量、必须配
-`timeZone = UTC` 解析，不带引号的 `Z` 才是 RFC822 时区。
-
-**落点**：`data/announcement/{AnnouncementApi,AnnouncementReadStore,AnnouncementTime}.kt`、
-`ui/viewmodel/AnnouncementViewModel.kt`、`ui/screens/Announcement{Screen,ListScreen,DetailScreen}.kt`
-（宿主 + 列表页 + 详情页；宿主里还有**全屏看图页** `AnnouncementImageViewerPage` 这条共享元素链路，
-详情页里有 `announcementGallery` / `AnnouncementGalleryThumbnail` 这套图集口径）、
-`ui/components/{RemoteImageLoader,RemoteImage}.kt`、
-`ui/MainScreen.kt`（图标 + 角标 + 路由 + 启动弹窗）。
+**落点**：`ui/components/{RemoteImageLoader,GitHubMarkdownImageTransformer}.kt`。
 
 ---
 
@@ -2254,7 +2116,7 @@ App UA（`netdisk;…`）+ `yun.baidu.com` 域名，且不带 `channel`」。百
 | `animateColorAsState` 报 `Unresolved reference` | 包是 `androidx.compose.animation.animateColorAsState`（**不是** `androidx.compose.animation.core`）。判断依据：`.animation` 放的是**进出场/内容切换**（`AnimatedVisibility`/`AnimatedContent`/`fadeIn`/`fadeOut`/`slideInVertically`/`togetherWith`/`animateColorAsState`），`.animation.core` 放的是**时间曲线与动画值**（`tween`/`spring`/`Animatable`/`animateFloatAsState`/`animateDpAsState`）。写错包会连带一片 `Cannot infer type for this parameter`（`by` 委托推不出类型） |
 | Room 编译报 schema 错 | 检查 `version` 是否 +1、Migration 是否注册 |
 | 单测本地跑绿 / CI 红，或单测里 `JSONObject` 解析结果永远是 null | 工程开了 `unitTests.isReturnDefaultValues = true`，JVM 单测里 android.jar 的 `org.json` 是**空壳**（`JSONObject`/`JSONTokener` 只会返回 null，不抛异常）。**任何依赖 JSON 解析的断言都测不了**：把判定逻辑抽成不碰 JSON 的纯函数（收 `Map` / `String`）再测，JSON 那一层只留「把文本拍平成 Map」。已踩过一次（迅雷网页凭据解析）。**同一个坑适用于 `android.net.Uri`**：它也是空壳（`getQueryParameter` 返回 null、`getPort` 返回 0），所以磁力链接解析写成纯字符串实现（`MagnetLink`），别用 Uri |
-| `Unclosed comment` + 一串「莫名其妙」的语法错（如 `Identifier expected`，行号还指着一段正常代码） | **注释正文里出现了 `/*`** —— Kotlin 的块注释**支持嵌套**，多出来的 `/*` 会一路吞到文件尾，报错行号与真正的位置无关（别顺着行号改）。典型来源：注释里写接口路径 `/api/v1/admin/**`、通配路径、正则片段。已踩过一次：公告客户端 KDoc 里的 `/api/v1/admin/**` 让整个文件被注释掉 ⇒ 搜本次改动文件注释内的 `/*` |
+| `Unclosed comment` + 一串「莫名其妙」的语法错（如 `Identifier expected`，行号还指着一段正常代码） | **注释正文里出现了 `/*`** —— Kotlin 的块注释**支持嵌套**，多出来的 `/*` 会一路吞到文件尾，报错行号与真正的位置无关（别顺着行号改）。典型来源：注释里写接口路径 `/api/v1/admin/**`、通配路径、正则片段。已踩过一次：某客户端 KDoc 里的 `/api/v1/admin/**` 让整个文件被注释掉 ⇒ 搜本次改动文件注释内的 `/*` |
 
 ---
 
@@ -2312,6 +2174,8 @@ App UA（`netdisk;…`）+ `yun.baidu.com` 域名，且不带 `channel`」。百
 - 边界由 `InflightChunkBudgetTest` 守住：小堆保底 8 路、大堆封顶 512 路、总缓冲不超过最大堆的 1/8。
 - 设置页档位已恢复到 512（`SettingsRepository.MAX_DOWNLOAD_THREADS = 512`，`threadOptions` 到 512），**上限 512 与档位一致 ⇒ 选 512 就是真的 512 路**：256MB 堆按预算算得 512（`512 × 64KB = 32MB = 堆的 1/8`），FD 实测软限 32768（`/proc/self/limits`，512 路 ≈ 1100 个连接+句柄）。真实值仍见日志 `runTask:` 行的 `actualWorkers`（低内存机型会被堆预算夹到 512 以下）。因为 `chunkCountFor` 在 `threads ≥ 64` 时结果恒等（`want = threads × 8` 已 ≥ 512 硬封顶），`plan.txt` 签名不变，断点续传不受影响。同理，选 512 也可能只是多撞 CDN 的同 IP 限连（`尝试N IO异常`），不一定更快。
 
+- 下载线程数是「通用总开关 + 平台单独覆盖」（与 Flutter 重构版一致）：`download_threads` 为通用值（默认 32），`download_threads_<platform>` 存在才算该平台单独设置，未单独设置的平台跟随通用；设置页选「跟随通用」即删除该平台的键。迅雷同样可单独自定义，未单独设置时默认 8（不跟随通用，避免默认跳到 32），设置页选「恢复默认」即删除其键；其余平台选「跟随通用」删除键。旧版本已存的平台键视为单独设置，升级后行为不变。
+
 ### 5.2 `chunkCountFor` 的真实语义（易被误读）
 
 ```kotlin
@@ -2330,13 +2194,12 @@ return minOf(want, (total / minChunkBytes).toInt(), 512)   // 512 为硬封顶
 ### 5.3 CDN 并发限制（硬编码上限的由来）
 
 ```kotlin
-private const val RANGE_WORKERS_CAP = 8          // 迅雷等 CDN 单文件并发 Range 阈值
 private const val RANGE_IGNORED_TOLERANCE = 3    // 偶发 200 容忍次数，超过才回退单流
 private const val STAGGER_CAP = 8; STAGGER_MS = 25L  // 错峰建连，平摊 TCP/TLS 突发
 ```
 
-- 迅雷并发超过约 8 会被降级为 `200` 整文件响应（忽略 Range）→ 整任务回退单流、速度暴跌。
-  故 `SettingsRepository.XUNLEI_DOWNLOAD_THREADS = 8` **固定不可改**，`setDownloadThreads` 对迅雷直接 return。
+- 迅雷并发超过约 8 可能被降级为 `200` 整文件响应（忽略 Range）→ 整任务回退单流、速度暴跌。
+  故迅雷未单独设置时默认 `SettingsRepository.DEFAULT_XUNLEI_DOWNLOAD_THREADS = 8`，但用户可在设置页自定义（副标题有风险提示），内置下载器不再另设封顶，自定义值直接生效。
 - 提高任何平台的并发上限前，**必须实测是否触发 200 降级**，"并发越大越快"在网盘 CDN 上不成立。
 
 ### 5.3.1 慢连接抢占（治「收尾塌到 KB 级」，**不要删**）
@@ -2447,7 +2310,7 @@ private const val PREEMPT_ENDGAME_MIN_AGE_MS = 3_000L
 
 | 事项 | 说明 |
 |---|---|
-| 迅雷并发固定 8 | `XUNLEI_DOWNLOAD_THREADS` / `RANGE_WORKERS_CAP` 是**有意设计而非 bug**，不要"顺手优化"掉 |
+| 迅雷并发默认 8 | `DEFAULT_XUNLEI_DOWNLOAD_THREADS` 是建议默认值；用户可自定义，但过高可能触发 CDN 拒绝 Range / 200 降级 |
 | 百度网盘风控 | README 已警示不建议使用；大文件限速提示见 `baiduLimitHintDismissed` |
 | 协议逆向接口易失效 | 各平台 API 随官方调整而失效，以实际运行结果为准，不要假设接口稳定 |
 | 分片规划算法变更 | 会使全体用户的现存断点失效（`plan.txt` 签名不匹配 → 清空重下），改动需在 PR 中说明 |

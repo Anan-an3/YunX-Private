@@ -116,7 +116,7 @@
 
     <string name="settings_download_engine_desc_gopeed">Gopeed 引擎（內建 gomobile 核心，依真實路徑落盤）</string>
     <string name="settings_download_engine_desc_builtin">內建分片下載器（預設，走 SAF/MediaStore 儲存）</string>
-    <string name="settings_download_threads_desc">依網盤分別設定分片並行數（預設 32，最高 512）</string>
+    <string name="settings_download_threads_desc">通用總開關 + 依網盤單獨設定分片並行數（預設 32，最高 512）</string>
     <string name="settings_download_dir_desc_engine">Gopeed：%1$s</string>
     <string name="settings_download_dir_desc_engine_default">Gopeed 預設 %1$s（點擊自訂）</string>
     <string name="settings_download_dir_desc_custom">已自訂：%1$s</string>
@@ -203,9 +203,16 @@
     <string name="dialog_disable_debug_message">關閉後會清空已記錄的全部下載偵錯日誌，且無法復原；「全量 SHA-256」也會被一併關閉（下次開啟下載偵錯後需手動重新開啟）。確定要關閉嗎？</string>
     <string name="action_close_and_clear">關閉並清空</string>
     <string name="dialog_threads_title">下載執行緒數</string>
-    <string name="dialog_threads_hint">依網盤分別設定分片並行數；執行緒數不是越多越好，適當調整</string>
-    <string name="dialog_threads_fixed">固定 8 執行緒</string>
+    <string name="dialog_threads_hint">先設通用執行緒數，未單獨設定的平台跟隨通用；執行緒數不是越多越好，適當調整</string>
+    <string name="dialog_threads_xunlei_hint">建議保持 8 執行緒，過高可能被 CDN 拒絕 Range</string>
+    <string name="dialog_threads_default">預設</string>
+    <string name="dialog_threads_restore_default">恢復預設（%1$d 執行緒）</string>
     <string name="dialog_threads_count">%1$d 執行緒</string>
+    <string name="dialog_threads_generic">通用（總開關）</string>
+    <string name="dialog_threads_generic_desc">未單獨設定的平台使用這個執行緒數</string>
+    <string name="dialog_threads_following">跟隨通用</string>
+    <string name="dialog_threads_custom">單獨設定</string>
+    <string name="dialog_threads_follow_generic">跟隨通用（%1$d 執行緒）</string>
     <string name="dialog_platform_threads_title">%1$s執行緒數</string>
     <string name="loading_exporting_auth">正在匯出認證…</string>
     <string name="loading_importing_auth">正在匯入認證…</string>

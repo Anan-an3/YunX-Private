@@ -634,7 +634,7 @@ private fun TextContentPane(
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
         if (PreviewTypes.isMarkdown(request.textFileName)) {
-            // Markdown 用项目已有的 mikepenz GFM 渲染器（与 README / 公告详情同一套排版与图片加载）
+            // Markdown 用项目已有的 mikepenz GFM 渲染器（与 README 同一套排版与图片加载）
             val rendered = remember(content.content, request.textUrl) {
                 absolutizeMarkdownLinks(content.content, request.textUrl)
             }

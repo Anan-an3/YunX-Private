@@ -139,11 +139,6 @@ data class DownloadResourceDebug(
 
 private const val TAG = "YunX-DL"
 
-/** 单文件 Range 分片的安全并发上限。迅雷等 CDN 对单文件并发 Range 有阈值，
- *  超过约 8 个并发会把多余请求降级为 200 整文件（忽略 Range），
- *  进而触发整任务回退单流、速度暴跌。压在安全上限内，所有分片都能稳定拿到 206。 */
-private const val RANGE_WORKERS_CAP = 8
-
 /** 错峰建连上限（序号）：第 i 个分片首次请求前延迟 (min(i, STAGGER_CAP) * STAGGER_MS) */
 private const val STAGGER_CAP = 8
 private const val STAGGER_MS = 25L
@@ -1705,15 +1700,11 @@ class DownloadManager(
             // （seg 文件名携带区间信息，downloadChunk 按长度续传，不再删除重下）
         }
         planFile.writeText(plan)
-        // 有效并发：仅迅雷（CDN 对单文件并发 Range 有阈值，约 8 个，超过会降级 200 整文件）封顶安全上限；
-        // 其他平台保持用户设置的线程数（满并发）
+        // 有效并发即用户设置的线程数（含迅雷自定义值；迅雷默认 8，
+        // 设置页已提示过高可能被 CDN 拒绝 Range 并降级 200 整文件）
         val isXunlei = headers["User-Agent"]?.contains("xunlei", ignoreCase = true) == true ||
             task.url.contains("xunlei", ignoreCase = true)
-        val effectiveWorkers = if (isXunlei) {
-            min(threadCount, RANGE_WORKERS_CAP).coerceAtLeast(1)
-        } else {
-            threadCount.coerceAtLeast(1)
-        }
+        val effectiveWorkers = threadCount.coerceAtLeast(1)
         // ★ 实际 worker 再钳一道「全进程在飞上限」（设置页档位已同步收到 64，这里是兜底）：
         //   真实并行度受 Dispatchers.IO（默认 64）与内存预算约束，超出的 worker 只会排队等
         //   信号量、白白多占协程与排队 Call；钳掉后吞吐不变（分片盈余仍由任务池 + 弹性区提供）。

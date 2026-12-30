@@ -77,16 +77,6 @@
     <string name="er_lanzou_credential_invalid">蓝奏云登录凭据无效，请重试</string>
     <string name="er_xunlei_captcha_method_mismatch">验证码与当前登录方式不匹配，请重新登录迅雷网页版</string>
     <string name="er_xunlei_web_login_expired">迅雷网页登录已过期，请在迅雷登录页重新登录</string>
-    <string name="er_announcement_empty_response">响应为空（HTTP %1$d）</string>
-    <string name="er_announcement_network_error">网络异常</string>
-    <string name="er_announcement_bad_response">响应格式异常</string>
-    <string name="er_announcement_request_failed">请求失败</string>
-    <string name="er_announcement_empty_data">响应数据为空</string>
-    <string name="er_announcement_parse_failed">数据解析失败</string>
-    <string name="er_time_just_now">刚刚</string>
-    <string name="er_time_minutes_ago">%1$d 分钟前</string>
-    <string name="er_time_hours_ago">%1$d 小时前</string>
-    <string name="er_time_days_ago">%1$d 天前</string>
     <string name="er_baidu_default_nickname">百度用户</string>
     <string name="er_c139_default_nickname">139用户</string>
     <string name="er_guangya_default_nickname">光鸭用户</string>

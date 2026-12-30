@@ -57,35 +57,6 @@
     <string name="vm_link_open_disabled_toast">已交出「%1$s」的連結</string>
     <string name="vm_link_open_settings_failed">無法開啟系統設定，請手動到「應用程式資訊 → 預設開啟」裡關聯網域</string>
 
-    <!-- 公告 -->
-    <string name="vm_announcements_title">公告</string>
-    <string name="vm_announcement_detail_title">公告詳情</string>
-    <string name="vm_announcement_refresh">重新整理公告</string>
-    <string name="vm_announcement_pinned">置頂公告</string>
-    <string name="vm_announcement_pinned_short">置頂</string>
-    <string name="vm_announcement_latest">最新公告</string>
-    <string name="vm_announcement_publisher_fallback">公告</string>
-    <string name="vm_announcement_avatar_fallback">公</string>
-    <string name="vm_announcement_no_content">（本則公告沒有正文）</string>
-    <string name="vm_announcement_images">圖片</string>
-    <string name="vm_announcement_image_count">%1$d 張</string>
-    <string name="vm_announcement_last_updated">最後更新 %1$s</string>
-    <string name="vm_announcement_last_updated_author">最後更新 %1$s · 作者 %2$s</string>
-    <string name="vm_announcement_cover_image">封面圖片</string>
-    <string name="vm_announcement_image">公告圖片</string>
-    <string name="vm_announcement_cover">封面</string>
-    <string name="vm_announcement_close">關閉</string>
-    <string name="vm_announcement_view_detail">查看詳情</string>
-    <string name="vm_announcement_mark_all_read">全部標為已讀</string>
-    <string name="vm_announcement_empty_title">暫無公告</string>
-    <string name="vm_announcement_empty_desc">有新公告時會在這裡顯示</string>
-    <string name="vm_announcement_load_failed">公告載入失敗</string>
-    <string name="vm_announcement_refresh_failed">公告重新整理失敗：%1$s</string>
-    <string name="vm_announcement_load_failed_detail">公告載入失敗：%1$s</string>
-    <string name="vm_announcement_load_more_failed">載入更多失敗：%1$s</string>
-    <string name="vm_announcement_marked_read_count">已將 %1$d 則公告標為已讀</string>
-    <string name="vm_announcement_no_unread">沒有未讀公告</string>
-
     <!-- 更新 -->
     <string name="vm_update_new_version">發現新版本</string>
     <string name="vm_update_prerelease">預發布</string>
@@ -164,8 +135,6 @@
     <string name="vm_main_github_token_invalid_cleared">GitHub Token 無效或已過期，已自動清除並回退匿名限額，請重新設定</string>
     <string name="vm_main_verify_done_logging_in">驗證完成，正在自動登入…</string>
     <string name="vm_main_verify_incomplete">驗證未完成，請重試</string>
-    <string name="vm_main_announcements_unread">公告（%1$d 則未讀）</string>
-    <string name="vm_main_announcements">公告</string>
     <string name="vm_main_bookmark_links">收藏網盤連結</string>
     <string name="vm_main_sort_drives">排序網盤</string>
     <string name="vm_main_github_account_failed">無法取得 GitHub 帳號資訊，請檢查網路或重新設定 Token</string>

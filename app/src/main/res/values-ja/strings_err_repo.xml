@@ -76,16 +76,6 @@
     <string name="er_lanzou_credential_invalid">藍奏雲のログイン認証情報が無効です。再試行してください</string>
     <string name="er_xunlei_captcha_method_mismatch">認証コードが現在のログイン方法と一致しません。迅雷のウェブ版に再度ログインしてください</string>
     <string name="er_xunlei_web_login_expired">迅雷のウェブログインが期限切れです。迅雷のログインページから再度ログインしてください</string>
-    <string name="er_announcement_empty_response">レスポンスが空です（HTTP %1$d）</string>
-    <string name="er_announcement_network_error">ネットワークエラー</string>
-    <string name="er_announcement_bad_response">レスポンス形式が不正です</string>
-    <string name="er_announcement_request_failed">リクエストに失敗しました</string>
-    <string name="er_announcement_empty_data">レスポンスデータが空です</string>
-    <string name="er_announcement_parse_failed">データの解析に失敗しました</string>
-    <string name="er_time_just_now">たった今</string>
-    <string name="er_time_minutes_ago">%1$d 分前</string>
-    <string name="er_time_hours_ago">%1$d 時間前</string>
-    <string name="er_time_days_ago">%1$d 日前</string>
     <string name="er_baidu_default_nickname">百度ユーザー</string>
     <string name="er_c139_default_nickname">139 ユーザー</string>
     <string name="er_guangya_default_nickname">光鴨ユーザー</string>

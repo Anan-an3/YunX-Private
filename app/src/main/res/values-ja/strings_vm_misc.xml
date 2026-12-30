@@ -57,35 +57,6 @@
     <string name="vm_link_open_disabled_toast">「%1$s」のリンクを手放しました</string>
     <string name="vm_link_open_settings_failed">システム設定を開けません。「アプリ情報 → デフォルトで開く」で手動でドメインを関連付けてください</string>
 
-    <!-- お知らせ -->
-    <string name="vm_announcements_title">お知らせ</string>
-    <string name="vm_announcement_detail_title">お知らせの詳細</string>
-    <string name="vm_announcement_refresh">お知らせを更新</string>
-    <string name="vm_announcement_pinned">固定のお知らせ</string>
-    <string name="vm_announcement_pinned_short">固定</string>
-    <string name="vm_announcement_latest">最新のお知らせ</string>
-    <string name="vm_announcement_publisher_fallback">お知らせ</string>
-    <string name="vm_announcement_avatar_fallback">お</string>
-    <string name="vm_announcement_no_content">（このお知らせには本文がありません）</string>
-    <string name="vm_announcement_images">画像</string>
-    <string name="vm_announcement_image_count">%1$d 枚</string>
-    <string name="vm_announcement_last_updated">最終更新 %1$s</string>
-    <string name="vm_announcement_last_updated_author">最終更新 %1$s · 作成者 %2$s</string>
-    <string name="vm_announcement_cover_image">カバー画像</string>
-    <string name="vm_announcement_image">お知らせ画像</string>
-    <string name="vm_announcement_cover">カバー</string>
-    <string name="vm_announcement_close">閉じる</string>
-    <string name="vm_announcement_view_detail">詳細を見る</string>
-    <string name="vm_announcement_mark_all_read">すべて既読にする</string>
-    <string name="vm_announcement_empty_title">お知らせはありません</string>
-    <string name="vm_announcement_empty_desc">新しいお知らせがあるとここに表示されます</string>
-    <string name="vm_announcement_load_failed">お知らせの読み込みに失敗しました</string>
-    <string name="vm_announcement_refresh_failed">お知らせの更新に失敗しました：%1$s</string>
-    <string name="vm_announcement_load_failed_detail">お知らせの読み込みに失敗しました：%1$s</string>
-    <string name="vm_announcement_load_more_failed">追加の読み込みに失敗しました：%1$s</string>
-    <string name="vm_announcement_marked_read_count">%1$d 件のお知らせを既読にしました</string>
-    <string name="vm_announcement_no_unread">未読のお知らせはありません</string>
-
     <!-- 更新 -->
     <string name="vm_update_new_version">新しいバージョンがあります</string>
     <string name="vm_update_prerelease">プレリリース</string>
@@ -164,8 +135,6 @@
     <string name="vm_main_github_token_invalid_cleared">GitHub Token が無効または期限切れです。自動的にクリアして匿名の上限に戻しました。再設定してください</string>
     <string name="vm_main_verify_done_logging_in">確認が完了しました。自動的にログインしています…</string>
     <string name="vm_main_verify_incomplete">確認が完了していません。再試行してください</string>
-    <string name="vm_main_announcements_unread">お知らせ（未読 %1$d 件）</string>
-    <string name="vm_main_announcements">お知らせ</string>
     <string name="vm_main_bookmark_links">ブックマークしたドライブリンク</string>
     <string name="vm_main_sort_drives">ドライブを並べ替え</string>
     <string name="vm_main_github_account_failed">GitHub アカウント情報を取得できません。ネットワークを確認するか、Token を再設定してください</string>

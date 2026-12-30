@@ -1,6 +1,6 @@
 <!--
     默认语言 = 简体中文。逐语言对照见 values-b+zh+Hant / values-en / values-ja / values-fr。
-    由 i18n 批次 G8 生成（前缀 vm_），覆盖主界面、关于 / 支持 / 链接唤起 / 公告 / 更新、账号 ViewModel、崩溃页与视频平台展示名。
+    由 i18n 批次 G8 生成（前缀 vm_），覆盖主界面、关于 / 支持 / 链接唤起 / 更新、账号 ViewModel、崩溃页与视频平台展示名。
 -->
 <resources>
     <!-- 通用 -->
@@ -56,35 +56,6 @@
     <string name="vm_link_open_enabled_toast">已接管「%1$s」的链接</string>
     <string name="vm_link_open_disabled_toast">已交出「%1$s」的链接</string>
     <string name="vm_link_open_settings_failed">无法打开系统设置，请手动到「应用信息 → 默认打开」里关联域名</string>
-
-    <!-- 公告 -->
-    <string name="vm_announcements_title">公告</string>
-    <string name="vm_announcement_detail_title">公告详情</string>
-    <string name="vm_announcement_refresh">刷新公告</string>
-    <string name="vm_announcement_pinned">置顶公告</string>
-    <string name="vm_announcement_pinned_short">置顶</string>
-    <string name="vm_announcement_latest">最新公告</string>
-    <string name="vm_announcement_publisher_fallback">公告</string>
-    <string name="vm_announcement_avatar_fallback">公</string>
-    <string name="vm_announcement_no_content">（本条公告没有正文）</string>
-    <string name="vm_announcement_images">图片</string>
-    <string name="vm_announcement_image_count">%1$d 张</string>
-    <string name="vm_announcement_last_updated">最后更新 %1$s</string>
-    <string name="vm_announcement_last_updated_author">最后更新 %1$s · 作者 %2$s</string>
-    <string name="vm_announcement_cover_image">封面图片</string>
-    <string name="vm_announcement_image">公告图片</string>
-    <string name="vm_announcement_cover">封面</string>
-    <string name="vm_announcement_close">关闭</string>
-    <string name="vm_announcement_view_detail">查看详情</string>
-    <string name="vm_announcement_mark_all_read">全部标为已读</string>
-    <string name="vm_announcement_empty_title">暂无公告</string>
-    <string name="vm_announcement_empty_desc">有新公告时会在这里显示</string>
-    <string name="vm_announcement_load_failed">公告加载失败</string>
-    <string name="vm_announcement_refresh_failed">公告刷新失败：%1$s</string>
-    <string name="vm_announcement_load_failed_detail">公告加载失败：%1$s</string>
-    <string name="vm_announcement_load_more_failed">加载更多失败：%1$s</string>
-    <string name="vm_announcement_marked_read_count">已将 %1$d 条公告标为已读</string>
-    <string name="vm_announcement_no_unread">没有未读公告</string>
 
     <!-- 更新 -->
     <string name="vm_update_new_version">发现新版本</string>
@@ -164,8 +135,6 @@
     <string name="vm_main_github_token_invalid_cleared">GitHub Token 无效或已过期，已自动清除并回退匿名限额，请重新配置</string>
     <string name="vm_main_verify_done_logging_in">验证完成，正在自动登录…</string>
     <string name="vm_main_verify_incomplete">验证未完成，请重试</string>
-    <string name="vm_main_announcements_unread">公告（%1$d 条未读）</string>
-    <string name="vm_main_announcements">公告</string>
     <string name="vm_main_bookmark_links">收藏网盘链接</string>
     <string name="vm_main_sort_drives">排序网盘</string>
     <string name="vm_main_github_account_failed">无法获取 GitHub 账号信息，请检查网络或重新配置 Token</string>
