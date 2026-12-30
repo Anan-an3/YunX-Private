@@ -237,7 +237,7 @@ manifest 的 minSdk），依据与历史版本对照写在 `gradle/libs.versions
 
 ### 3.12 文件名显示：统一用 `FileNameText`（别再手写 maxLines）
 
-文件名（含文件夹名）的展示方式由用户设置决定（「主题与外观 → 文件名显示」，`SettingsRepository.fileNameMultiLine`，
+文件名（含文件夹名）的展示方式由用户设置决定（原「主题与外观 → 文件名显示」；设置页「外观」分区已删除，无 UI 入口再改，按已保存值生效，`SettingsRepository.fileNameMultiLine`，
 内存态在 `ThemeController`），因此**展示文件名的地方一律用 `ui/components/FileNameText.kt` 的 `FileNameText`**：
 
 ```kotlin
@@ -301,16 +301,16 @@ FileNameText(text = file.fname, style = MaterialTheme.typography.bodyLarge, font
   `BookmarkScreen.onResolve` 与主页快捷方式都要走 GitHub 分支，GitHub 收藏（`platform = "GITHUB"`，即 `currentPlatform.name`）不能在网盘解析里被吞掉。
 - `FileNameText` 增加了带默认值的 `maxLines` / `textAlign` 参数（既有调用不受影响）：需要多行/居中的场景传参，不要绕开组件自己写 `Text`。
 
-### 3.15 叠加页容器变换（关于云析 / 支持开发 / 主题与外观 / 收藏）：源必须真的被移出组合
+### 3.15 叠加页容器变换（下载引擎 / 链接唤起 / 收藏等叠加页）：源必须真的被移出组合
 
-`MainScreen.kt` 里四个叠加页共用一套「容器变换」（Container Transform），改这条链路前先读完本节：
+`MainScreen.kt` 里各叠加页共用一套「容器变换」（Container Transform），改这条链路前先读完本节：
 
 - **结构**：`SharedTransitionLayout` → 外层 `Box(背景 surface)` → 源 `AnimatedVisibility(visible = overlayRoute == null)`
   （主界面）与目标 `AnimatedVisibility(visible = overlayRoute != null)`（`OverlayPage`）。
   两者**互斥**，不是叠加：实测主界面常驻在下面时，叠加页里的 `Card` 底色会整片画不出来（见 `OverlayPage` KDoc）。
 - **源**：谁被点，谁就是源，用 `Modifier.sharedBounds(rememberSharedContentState(KEY), animatedVisibilityScope = sourceScope)`
   加在那个元素上，并且**必须在源那侧 `AnimatedVisibility` 的 composable 作用域里构造**（`rememberSharedContentState` 是 `@Composable`）。
-  设置页那三行由 `MainScreen` 建好 modifier 传下去（`SettingsScreen` 的三个 row 参数）；
+  设置页那些行由 `MainScreen` 建好 modifier 传下去（`SettingsScreen` 的各 row 参数）；
   收藏页没有卡片，源就是**解析页顶栏的收藏图标**（`IconButton` 的 `modifier`，key `OVERLAY_KEY_BOOKMARKS`）。
 - **目标**：`OverlayPage(modifier = Modifier.sharedBounds(rememberSharedContentState(route), animatedVisibilityScope = targetScope))`，
   `route` 取 `shownRoute`（**不是** `overlayRoute`：后者在返回瞬间就变 null，退出动画会没内容可渲染）。
@@ -371,7 +371,6 @@ FileNameText(text = file.fname, style = MaterialTheme.typography.bodyLarge, font
 **保留的兜底**（有意为之，不冲突：只有用户真的用到该功能且权限缺失时才提示）：
 - `ui/MainScreen.kt` 的 `storagePermissionLauncher` + `downloadManager.storagePermissionProvider`（保存前兜底，Android 9- 才真会弹）。
 - `ui/screens/DownloadScreen.kt`：手动添加下载任务入口的存储权限兜底。
-- `ui/screens/SupportScreen.kt`：保存图片时的存储权限兜底。
 - `ui/screens/SettingsScreen.kt`：通知状态展示与手动申请、「通知栏下载进度」开关点击时申请、电池优化手动入口（设置页是用户主动去改的地方，不算打扰）。
 
 **注意**：权限授权框和系统设置页返回都会触发 `ON_RESUME`，所以引导页第 3 页的卡片状态用 `DisposableEffect(lifecycleOwner)` + `LifecycleEventObserver` 重查，
@@ -595,28 +594,26 @@ QQ 群号与仓库地址**只允许**写在 `app/src/main/kotlin/com/yunx/app/ut
 
 | 常量 | 值 | 用在哪 |
 | --- | --- | --- |
-| `AppLinks.QQ_GROUP` | `635207650` | 引导页首页胶囊、设置页「关于」组 |
-| `AppLinks.GITHUB_REPO` | `https://github.com/CYQawa/YunX` | 引导页 / 关于页卡片跳转、设置页「关于」组 |
+| `AppLinks.QQ_GROUP` | `635207650` | 引导页首页胶囊（设置页「关于」分区已删除） |
+| `AppLinks.GITHUB_REPO` | `https://github.com/CYQawa/YunX` | 引导页卡片跳转 |
 | `AppLinks.GITHUB_REPO_DISPLAY` | `github.com/CYQawa/YunX` | 界面文字展示（不带协议头） |
 
-- 入口清单：`app/src/main/kotlin/com/yunx/app/ui/screens/OnboardingScreen.kt` 的 `QQGroupPill`（欢迎页 GitHub 卡片下方，点击拉起 QQ 群卡片）；
-  `app/src/main/kotlin/com/yunx/app/ui/screens/SettingsScreen.kt` 的「关于」组最后两项 —— 「QQ 交流群」（点击拉起 QQ 群卡片，长按复制群号）、
-  「GitHub 仓库」（系统浏览器打开，没有可用浏览器时退化为复制链接）。同组分段圆角随之变为
-  `FIRST`（关于云析）→ `MIDDLE`（支持开发）→ `MIDDLE`（QQ 交流群）→ `LAST`（GitHub 仓库）。
+- 入口清单：`app/src/main/kotlin/com/yunx/app/ui/screens/OnboardingScreen.kt` 的 `QQGroupPill`（欢迎页 GitHub 卡片下方，点击拉起 QQ 群卡片）。
+  （设置页「关于」分区——关于云析 / 支持开发 / QQ 交流群 / GitHub 仓库——已整块删除。）
 - **QQ 入口 = 先跳 QQ、失败再复制**（需求：能直接进群就别让人手动复制）：
   `AppLinks.qqGroupScheme()` 拼 `mqqapi://card/show_pslcard?src_type=internal&version=1&uin=<群号>&card_type=group&source=qrcode`，
   `AppLinks.openQQGroup(context)` 负责 `startActivity` 并返回是否成功；返回 false 时调用方 `copyToClipboard(群号)` + 提示「未安装 QQ，群号已复制」。
   - **为什么光有群号只能走 mqqapi**：`https://qm.qq.com/cgi-bin/qm/qr?k=...` 那种加群链接需要在 QQ 群后台申请 key，群号拼不出来。
   - **为什么不用 `resolveActivity()` 预检**：Android 11+ 的软件包可见性会在未声明 `<queries>` 时让它返回 null，把「装了 QQ」误判成「没装」；
     隐式 Intent 直接 `startActivity` 不受该限制，所以靠捕获 `ActivityNotFoundException` 判断（`runCatching`），也就不必往 AndroidManifest 加 `<queries>`。
-- **两处反馈方式不同不是笔误**：引导页是 `MainScreen` early-return 的全屏页、不在 `Scaffold` 里，`SnackbarController`
-  的气泡挂不到它上面 ⇒ 引导页用系统 `Toast`（Android 13+ 复制剪贴板时系统还会自己弹提示）；设置页在 `Scaffold` 内 ⇒ 用 `SnackbarController`。
+- **反馈方式**：引导页是 `MainScreen` early-return 的全屏页、不在 `Scaffold` 里，`SnackbarController`
+  的气泡挂不到它上面 ⇒ 引导页用系统 `Toast`（Android 13+ 复制剪贴板时系统还会自己弹提示）。
 - 写剪贴板**不受**「自动识别剪贴板」开关约束（§3.22 管的是读取）。
 - 引导页欢迎页的 `Column` 带 `verticalScroll`：小屏（≈640dp 高）上「图标 + 标题 + 标签 + GitHub 卡片 + QQ 胶囊」会超出一屏；
   `fillMaxSize()` 会把它带成 `minHeight` 约束，所以内容不足一屏时 `Arrangement.Center` 仍然居中，超出时才滚动。
-- 换群号 / 换仓库地址时**只改 `AppLinks`**（`AboutScreen` 的 GitHub 卡片也已改为引用常量），别再往界面里写死。
-- **回退**：删掉引导页 `QQGroupPill` 与设置页两项即可；只想退回「点击复制」行为的话，把两处 `onClick` 换回
-  `copyToClipboard(...)`、删掉 `openQQGroup`/`qqGroupScheme` 即可（`AppLinks` 常量本身没有副作用）。
+- 换群号 / 换仓库地址时**只改 `AppLinks`**，别再往界面里写死。
+- **回退**：删掉引导页 `QQGroupPill` 即可；只想退回「点击复制」行为的话，把 `onClick` 换回
+  复制群号、删掉 `openQQGroup`/`qqGroupScheme` 即可（`AppLinks` 常量本身没有副作用）。
 
 ---
 
@@ -709,7 +706,7 @@ QQ 群号与仓库地址**只允许**写在 `app/src/main/kotlin/com/yunx/app/ut
 `DownloadPlatform.kt`（`PAN115`，线程设置自动多一项）、`ShareExpire.kt`（115 专属码位与 `pan115Duration()`）、
 `AppDatabase.kt`（**version 16 + `MIGRATION_15_16`** 建 `pan115_account`）、`CloudFileSheets.kt`（`expireOptions` 参数化 + 新码位文案 + 结果弹窗认 115）、
 `ResolveViewModel.kt`（平台分派与下载头）、`ResolveScreen.kt` / `ShareDetailScreen.kt` / `DriveScreen.kt` / `MainScreen.kt` /
-`DriveQuotaViewModel.kt` / `SettingsScreen.kt` / `BookmarkScreen.kt` / `AboutScreen.kt` / `OnboardingScreen.kt`（「7 大网盘」）/ `AuthBackupManager.kt`（备份含 115）。
+`DriveQuotaViewModel.kt` / `SettingsScreen.kt` / `BookmarkScreen.kt` / `AboutScreen.kt`（后已随「关于」分区删除）/ `OnboardingScreen.kt`（「7 大网盘」）/ `AuthBackupManager.kt`（备份含 115）。
 
 **回退**：删掉上表新增文件，还原 `SharePlatform`/`DownloadPlatform`/`ShareExpire`/`AppDatabase`（版本号别回退：回退会让磁盘上的库版本比 APK 新，已升级设备会崩在 Room 的降级校验上，见 §3.7）、
 各 `MainScreen`/`DriveScreen` 接线与 `AuthBackupManager` 的 115 参数即可。
@@ -1092,7 +1089,7 @@ Gopeed 段里还带着：**引擎状态**（未导入内核 / 已导入，未启
 （`effectsDefault`，与 `OnboardingScreen.kt` 里指示点颜色同一口径），切换引擎时「选中态」是渐变过去的而不是硬切；
 内核就绪后才出现的下载目录/权限那一段用 `AnimatedVisibility` 淡入淡出。
 
-**容器变换（Container Transform）接线**（和「主题与外观 / 关于云析 / 支持开发」三行完全同款，用户点名要这效果）：
+**容器变换（Container Transform）接线**（和设置页其它二级页行完全同款，用户点名要这效果）：
 源侧 = `MainScreen.kt` 在 `SharedTransitionLayout` 作用域里构造
 `Modifier.sharedBounds(rememberSharedContentState(OVERLAY_KEY_GOPEED), animatedVisibilityScope = sourceScope)`，
 作为 `engineRowModifier` 传给 `SettingsScreen`，再挂到那一行的 `SettingsItem(modifier = engineRowModifier)`；
@@ -1520,7 +1517,7 @@ org.json/Uri 空壳条目）、`DownloadPlatform.MAGNET`、`DownloadManager`（`
 另外 `writeLogLines()` 会丢掉混进来的 NUL（`\u0000`）：上一版导出文件里就带着它，
 整个 txt 被当成二进制，文本工具打不开、看着像乱码。
 
-**② 诊断模式开关**：设置 → 「关于云析」长按 → 开发调试 → **诊断模式**（`SettingsRepository.diagnosticMode`，
+**② 诊断模式开关**：设置 → 「检查更新」长按 → 开发调试 → **诊断模式**（原挂在已删除的「关于云析」行上）（`SettingsRepository.diagnosticMode`，
 键 `diagnostic_mode`，默认关）。`DiagnosticLog.setEnabled` 立刻起/停写线程（关闭前先 flush），
 `YunXApp.onCreate` 里 `DiagnosticLog.install(this)` 读开关并定目录。
 
@@ -1832,70 +1829,13 @@ Kotlin 2.1.0 兼容；别随手升到需要更高 Kotlin 的版本）、`coil 3.
 不合并就只有画面。因此预览页不需要「无声」提示 —— 2026-10-18 起 `SplitTrackNotice` 已删除，
 不要因为「分轨」就再挂一个无声横幅。
 
-### 3.43 支持开发页：赞助码用「循环轮播」的堆叠卡片
+### 3.43 支持开发页（已删除）
 
-页面上有**两张**赞助码（作者 `weixin` / 协作者 `sponsor_tidain_weixin`），当前这张在最前，另一张缩到
-`0.93`、往一侧露出 `38dp`、再倾斜 `4°`（像 Android / iOS 的堆叠后台），下方有页码点 + 「左右滑动切换」。
-
-**默认就要是「往左滑了一半」的堆叠态**：进页面时顶牌左移半个露出量、底牌在**右边**带倾斜和缩放露出来，
-一眼能看出下面还压着一张牌。所以 `backSide` 初值是 `+1`（右），别改成 -1 或 0。
-
-**切换动画必须是循环轮播，不是回弹**：顶牌顺着滑动方向**滑出屏幕**，再从对侧**绕回并落到后位**；
-底牌同时前移放大到满血。用户明确说过「不是滑过去就闪回来」——别再做成「松手后弹回原位」。
-
-实现要点（改之前先读，很容易改出跳变）：
-
-- **只有一个驱动量** `travel`（**带符号的像素行进量**）：`t ≤ W` 时 `x = dir * t`（**跟手与滑出屏幕是
-  同一段直线**），`t > W` 时 `x = dir * (t - 2W)`（在屏幕外从另一侧绕回），终点 `t = 2W - P` 正好是后位
-  （`W` = 牌堆宽度，`P` = 露出量）。用像素而不是「进度百分比」是因为三段行程的像素长度不同，
-  按百分比驱动会让速度在段与段之间跳一下；按像素驱动则全程匀速。
-  别再引入第二个进度量或 `backReveal` 之类的淡入遮丑 —— 那正是「切换动画不好」的来源。
-- **`travel` 必须是普通 state，不能是 `Animatable`**：`Animatable` 只能在协程里改（`snapTo`），于是会写成
-  「每个拖动增量起一个协程去 snapTo」—— **快滑时排在后面的 `snapTo` 会在松手之后才执行，把换牌动画
-  打断**，而换牌（`onCurrentIndexChange`）写在动画之后 → 动画被取消就永远不执行，表现就是
-  「滑得快就切换失败」。正确做法：拖动增量同步写 state；松手那段用 `animate(...)` + `animJob`；
-  重新抓住卡片时 `animJob.cancel()` 并 **`fingerX = travel`（从停住的位置接着拖）**，否则下一个增量
-  会把 travel 从半路拽回 0（肉眼是「跳一下」）。
-- **松手后必须把手速当初始速度传给弹簧**（`initialVelocity = velocity`）：用 `tween` 时起始速度恒为 0，
-  手指还在动就松手会「顿」一下。弹簧见 `SWITCH_SPRING`：**偏软 + 略欠阻尼**（`stiffness = 120f` 比
-  `StiffnessLow` 还软、`dampingRatio = 0.95f` 留一点回弹），卡片被甩出去/绕回来时才带惯性；
-  `visibilityThreshold = 1f`（像素量级下别用默认的 0.01f，尾巴会拖很久）。
-- **绕回的「瞬移」必须发生在屏幕外**（`+W ↔ -W` 两侧都完全出画），所以整段动画是一条连续曲线，
-  不需要任何淡入淡出来掩盖。
-- 换牌结束那一刻（`t = 2W - P`）的视觉，**必须恰好等于**「`travel=0` 且换了牌」的状态：
-  位移 / 缩放 / 前后感 / 倾斜 / 层序五项都要对上，然后**同一帧内**改 `currentIndex` + `backSide` +
-  `travel = 0`，才不闪。
-- **层序靠 `Modifier.zIndex` 翻转**（不是调换组合顺序）：退场牌要到 `t ≥ W`（完全出画）才沉到后面。
-- **露出的那一侧 `backSide` 每次换牌翻到「绕回来的那一侧」**（`backSide = -拖动方向`）：往左滑 → 牌从左
-  飞出、从右绕回，停在右边（与初始一致）；**往右滑 → 停在左边「接住」从左边绕回来的那张**。
-  这条是用户点名要的视觉逻辑（「底牌的露出方向和滑动方向、回位方向要一致」），别固定成一边。
-- **顺着底牌那一侧滑最自然，逆着滑必须压后底牌的前移**：底牌在右边却往右滑时，飞出的顶牌与往前挪的
-  底牌会**对穿**。所以 `dir == backSide` 时底牌的前移进度整体压后 `REVERSAL_APPROACH_DELAY`（先等顶牌
-  走掉再前移），否则看着像两张牌互相穿过去。改这一段前先想清楚两张牌各自的速度方向。
-- **跟手不要夹在换牌阈值内**，要一路跟到「完全滑出屏幕」（±牌宽）：夹在阈值里的话，拖过阈值卡片就
-  停住不动了，用户报的就是「滑不动」。`travel` 管跟手（上限 ±牌宽），`fingerX` 另记**不夹**的原始
-  位移用于判定（拖过头再往回拖时卡片位置才和手指对得上）。
-  ★ 在 `rememberDraggableState` 的那个 lambda 里**只能读 state**（如 `stackWidthPx`）——它只在首次
-  组合时捕获一次，读组合体里 `val` 算出来的阈值会拿到「牌宽还没测到」时的错误值。
-- **换牌判定要松**：距离取 `min(88dp, 牌宽 × 18%)`（写死 88dp 在 1080p 上约 260px ≈ 屏宽的四分之一，
-  随手一划根本到不了）、甩速阈值 `800px/s`。这两个都别再调严。
-- **换牌动画越过阈值后再被抓住，要先「落定」再接管**（`onDragStarted`）：动画后半段底牌已前移到顶位、
-  `zIndex` 也翻过来了，这时就地接着拖会出现「手指按着上面那张、跟手动的是另一张」。做法是立刻换牌 +
-  `travel = 0`，被取消的那段动画停在 `animate` 里（不会再执行后面的换牌，所以不会重复换）；还没到阈值
-  时仍允许拖回去取消换牌。
-- **底牌必须和顶牌长得不一样**：底色暗一档（`surfaceContainerHighest` ↔ `surfaceContainerLow`）+
-  描边 + 更重的投影。三者都随 `backness` 连续插值，**别用 `if (isFront)` 硬切**（换牌那帧会闪）。
-- 牌堆整体要**朝「底牌露出的反方向」挪半个露出量**（`deckShiftPx`）：底牌探出的那一截否则会被屏幕
-  边缘切掉（页面父级只有 20dp 内边距）。★ **必须跟着 `backSide` 的符号走**：早先写死往左挪（只照顾
-  右侧），底牌露在**左边**时那半截就被推出屏幕外了（用户的原话：「往右滑回来那张本该露在左边，
-  却被顶牌挡住了」）。用跟手进度在「旧侧 → 新侧」之间插值，换牌落定那一刻两端一致，所以不会跳。
-- 注意「露出量」是位移，**实际看得见的边条要减掉缩放的内缩**：可见宽度 ≈ 露出量 − (1 − 缩放) × 卡宽 / 2。
-  早先露出 16dp + 缩放 0.94（可见仅 ~5dp）、颜色还一样，用户的原话是「看不出有堆叠效果，就旁边一点点」。
-- 手搓 `Animatable` + `draggable`，**不要换成 `HorizontalPager`**：Pager 的相邻页在屏外、也不循环。
-- **当前下标必须由 `SupportScreen` 持有**并往下传：底部「保存到相册」要存的是**当前展示的那张**，
-  否则会把作者的码存成协作者的（按钮文案也带角色名，别只写「保存到相册」）。
-- 卡片数据集中在 `sponsorCards`（角色名 / drawable / 存图文件名标记 / 扫码提示），加人只改这一处。
-- `saveQrToGallery(context, drawableRes, fileTag)` 按当前卡片决定存哪张、文件名带谁的标记。
+设置页「关于」分区（含支持开发页与赞助码轮播卡片）已整块删除，`SupportScreen.kt` 与赞助码图片
+（`drawable/weixin.png`、`drawable/sponsor_tidain_weixin.png`）一并移除；同批删除的还有设置页「外观」
+分区（主题与外观、语言）及 `ThemeScreen.kt` / `LanguageScreen.kt` / `AboutScreen.kt`。
+底层 `ThemeController` / `LocaleController` 保留：主题、深色模式、语言按已保存值或系统默认继续工作，
+只是没有 UI 入口再改。隐藏开发调试菜单改挂到设置页「检查更新」行长按。
 
 ### 3.44 视频平台登录：UA 要对齐内核版本；Pixiv 改用「手动填 Cookie」
 
@@ -2290,7 +2230,7 @@ private const val PREEMPT_ENDGAME_MIN_AGE_MS = 3_000L
 
 ### 6.1 动手前
 
-1. **先读同类文件**再写新代码（如加页面先读 `BookmarkScreen.kt` / `AboutScreen.kt`）。
+1. **先读同类文件**再写新代码（如加页面先读 `BookmarkScreen.kt` / `LinkOpenScreen.kt`）。
 2. 涉及下载引擎、Room 迁移、凭证存储（`data/security` 或 `SecureAccountDaos`）的改动，**先说明方案并等用户确认**再改。
 3. 不引入新依赖、新架构（DI 框架、Navigation-Compose、其他网络库）——除非用户明确要求。若必须引入新依赖，请向用户告知，说明必要性，并取得同意
 

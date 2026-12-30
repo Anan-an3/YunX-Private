@@ -10,7 +10,6 @@
     <string name="language_en">English</string>
     <string name="language_ja">日本語</string>
     <string name="language_fr">Français</string>
-    <string name="section_language">言語</string>
 
     <string name="tab_resolve">解析</string>
     <string name="tab_account">アカウント</string>
@@ -19,49 +18,9 @@
 
     <string name="action_back">戻る</string>
     <string name="action_cancel">キャンセル</string>
-    <string name="action_apply">適用</string>
 
-    <string name="theme_title">テーマと外観</string>
-    <string name="section_appearance_mode">外観モード</string>
-    <string name="appearance_mode_hint">アプリの明暗の外観を選択します</string>
-    <string name="appearance_follow_system">システムに従う</string>
-    <string name="appearance_light">ライト</string>
-    <string name="appearance_dark">ダーク</string>
-    <string name="section_file_name">ファイル名の表示</string>
 
     <!-- 画像表示 -->
-    <string name="section_image_display">画像表示</string>
-    <string name="image_scroll_title">画像一覧の連続スクロール</string>
-    <string name="image_scroll_desc">オフ：10 枚ごとのページ送り。オン：連続スクロールで表示。</string>
-    <string name="file_name_hint">長いファイル名の表示方法</string>
-    <string name="file_name_marquee">マーキーでスクロール</string>
-    <string name="file_name_multiline">複数行で表示</string>
-    <string name="theme_color_title">テーマカラー</string>
-    <string name="theme_color_summary_dynamic">ダイナミックカラー（壁紙に連動）</string>
-    <string name="theme_color_summary_custom">カスタムカラー</string>
-    <string name="theme_color_summary_default">既定のブルー</string>
-    <string name="theme_color_dynamic_switch">ダイナミックカラー</string>
-    <string name="theme_color_dynamic_hint">システムの壁紙から自動で色を取得します</string>
-    <string name="theme_color_palette_label">テーマの色</string>
-    <string name="color_custom">カスタム</string>
-    <string name="section_desktop_icon">アプリアイコン</string>
-    <string name="icon_classic">クラシックアイコン</string>
-    <string name="icon_new">新しいアイコン</string>
-    <string name="icon_apply_hint">Android 12+ ではすぐに反映されます。一部の端末ではホーム画面に戻るか、ランチャーを再起動してから確認してください。</string>
-    <string name="color_hex_desc">16 進数の色</string>
-    <string name="color_hue">色相</string>
-    <string name="color_saturation">彩度</string>
-    <string name="color_value">明度</string>
-    <string name="color_blue">ブルー</string>
-    <string name="color_indigo">インディゴ</string>
-    <string name="color_purple">パープル</string>
-    <string name="color_rose">ローズ</string>
-    <string name="color_red">レッド</string>
-    <string name="color_orange">オレンジ</string>
-    <string name="color_gold">ゴールド</string>
-    <string name="color_green">グリーン</string>
-    <string name="color_cyan">シアン</string>
-    <string name="color_sky">スカイブルー</string>
 
     <string name="section_download">ダウンロード</string>
     <string name="settings_download_engine">ダウンロードエンジン</string>
@@ -74,8 +33,6 @@
     <string name="settings_no_transfer">転送なしでダウンロード</string>
     <string name="settings_keep_downloading">画面オフでもダウンロードを継続</string>
     <string name="settings_notification_progress">通知に進捗を表示</string>
-    <string name="section_appearance">外観</string>
-    <string name="settings_theme_entry">テーマと外観</string>
     <string name="section_general">一般</string>
     <string name="settings_thumbnails">一覧のサムネイル</string>
     <string name="settings_clipboard_detect">クリップボードのリンクを自動認識</string>
@@ -89,15 +46,8 @@
     <string name="settings_import_auth">認証情報を読み込む</string>
     <string name="section_link_open">リンク起動</string>
     <string name="settings_link_open">ストレージのリンクをワンタップで開く</string>
-    <string name="section_about">このアプリについて</string>
-    <string name="settings_about_app">YunX について</string>
-    <string name="settings_support_dev">開発を支援</string>
-    <string name="settings_qq_group">QQ グループ</string>
-    <string name="settings_github_repo">GitHub リポジトリ</string>
 
     <!-- ================= 二次設定ページ ================= -->
-    <string name="settings_language">言語</string>
-    <string name="settings_language_desc">アプリの言語：%1$s</string>
     <string name="settings_download_settings">ダウンロード設定</string>
     <string name="settings_download_settings_desc">同時実行数、速度制限、再試行、バックグラウンド</string>
     <string name="settings_network_update">ネットワークと更新</string>
@@ -109,7 +59,6 @@
     <string name="section_update">更新</string>
     <string name="section_network">ネットワーク</string>
 
-    <string name="language_page_hint">アプリの表示言語を選択します。切り替えるとすぐに反映され、再起動は不要です。</string>
     <string name="download_settings_page_hint">以下の設定はダウンロード動作に影響します。変更は新しいタスクに適用され、進行中のタスクには影響しません。</string>
     <string name="network_update_page_hint">更新元とネットワーク接続に関する設定です。プロキシは GitHub など海外リソースへのアクセスにのみ使われ、ストレージの解析には影響しません。</string>
 
@@ -120,7 +69,6 @@
     <string name="settings_download_dir_desc_engine_default">Gopeed の既定 %1$s（タップで変更）</string>
     <string name="settings_download_dir_desc_custom">カスタム：%1$s</string>
     <string name="settings_download_dir_desc_default">既定 %1$s（タップで変更）</string>
-    <string name="settings_theme_entry_desc">アクセントカラー、ダイナミックカラー、ダークモード</string>
     <string name="settings_thumbnails_desc_on">画像ファイルを一覧にサムネイル表示（ストレージから取得するため通信量が増えます）</string>
     <string name="settings_thumbnails_desc_off">オフ — 一覧はファイルアイコンのみ（画像リクエストなし）</string>
     <string name="settings_clipboard_detect_desc_on">共有リンクをコピーすると解析を促します</string>
@@ -130,10 +78,6 @@
     <string name="settings_export_auth_desc">8 文字以上のパスワードでストレージと動画サイトの Cookie/JWT を暗号化して書き出します</string>
     <string name="settings_import_auth_desc">暗号化または平文の認証バックアップを選び、ストレージと動画サイトのログインを復元します</string>
     <string name="settings_link_open_desc">共有リンクを直接開いて解析（YunX へ共有も可）。プラットフォームごとに切り替えできます</string>
-    <string name="settings_about_app_desc">バージョン情報、対応プラットフォーム、技術説明</string>
-    <string name="settings_support_dev_desc">WeChat の QR コードから寄付して、開発を支援できます</string>
-    <string name="settings_qq_group_desc">グループ番号 %1$s（タップで参加、長押しでコピー）</string>
-    <string name="settings_github_repo_desc">%1$s · ソースコードと不具合報告</string>
 
     <string name="settings_max_tasks_desc">同時に %1$d 件をダウンロードし、それ以降は待機します（内蔵ダウンローダーと Gopeed エンジン共通）</string>
     <string name="settings_speed_limit_desc_unlimited">速度を制限しない</string>
@@ -245,7 +189,6 @@
     <string name="platform_ilanzou">藍奏雲優享版</string>
     <string name="platform_lanzou">藍奏雲ドライブ</string>
     <string name="platform_github">GitHub</string>
-    <string name="snack_no_browser_link_copied">利用できるブラウザが見つからないため、リンクをコピーしました</string>
     <string name="snack_gopeed_dir_updated">Gopeed のダウンロード先を更新しました：%1$s</string>
     <string name="snack_engine_dir_no_real_path">この場所の実際のパスを取得できません。ディレクトリを手動で入力してください</string>
     <string name="snack_dir_not_writable_hint">このディレクトリには書き込めません。手動で入力するか、先に「すべてのファイルへのアクセス」を許可してください</string>
@@ -255,8 +198,6 @@
     <string name="snack_auth_imported">%1$d 個のプラットフォームの認証情報を復元しました</string>
     <string name="snack_folder_picker_unavailable">フォルダ選択画面を開けません。システムのファイル選択画面を復元または有効にしてから再試行してください</string>
     <string name="snack_download_dir_reset">既定のダウンロード先に戻しました</string>
-    <string name="snack_qq_not_installed">QQ がインストールされていないため、グループ番号をコピーしました：%1$s</string>
-    <string name="snack_qq_group_copied">グループ番号をコピーしました：%1$s</string>
     <string name="snack_dir_not_writable">このディレクトリには書き込めません</string>
     <string name="snack_gopeed_dir_set">Gopeed のダウンロード先を %1$s に設定しました</string>
     <string name="snack_log_shared">ログを共有しました</string>

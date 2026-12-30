@@ -1,6 +1,6 @@
 <!--
     默认语言 = 简体中文。逐语言对照见 values-b+zh+Hant / values-en / values-ja / values-fr。
-    由 i18n 批次 G8 生成（前缀 vm_），覆盖主界面、关于 / 支持 / 链接唤起 / 更新、账号 ViewModel、崩溃页与视频平台展示名。
+    由 i18n 批次 G8 生成（前缀 vm_），覆盖主界面、链接唤起 / 更新、账号 ViewModel、崩溃页与视频平台展示名。
 -->
 <resources>
     <!-- 通用 -->
@@ -72,60 +72,6 @@
     <string name="vm_update_github_direct">GitHub 直连下载</string>
     <string name="vm_update_mirror_accelerated">镜像站加速下载</string>
     <string name="vm_update_open_github_page">打开 GitHub 页面</string>
-
-    <!-- 关于 -->
-    <string name="vm_about_title">关于云析</string>
-    <string name="vm_about_intro_title">应用简介</string>
-    <string name="vm_about_intro_desc">云析（YunX）是一款网盘 / 视频分享链接解析与高速下载工具。粘贴链接即可：网盘分享能浏览内容并高速下载，视频链接能解析出直链与原图，图片 / 视频 / 音频都支持在线预览播放。</string>
-    <string name="vm_about_license">本项目基于 GNU AGPL-3.0 协议开源</string>
-    <string name="vm_about_version_footer">云析 v%1$s · Made with ❤ and deepseek</string>
-    <string name="vm_about_icon">云析图标</string>
-    <string name="vm_about_app_name">云析</string>
-    <string name="vm_about_version_name">YunX · v%1$s (%2$d)</string>
-    <string name="vm_about_tagline">网盘 / 视频链接解析与高速下载</string>
-    <string name="vm_about_supported_platforms">支持平台</string>
-    <string name="vm_about_drives">网盘</string>
-    <string name="vm_about_video_parsing">视频解析</string>
-    <string name="vm_about_feature_netdisk_title">网盘分享解析</string>
-    <string name="vm_about_feature_netdisk_desc">夸克 / UC / 迅雷 / 百度 / 139 / 123 / 115 / 光鸭 / 蓝奏云 / 蓝奏云优享版 直链识别</string>
-    <string name="vm_about_feature_video_title">视频链接解析</string>
-    <string name="vm_about_feature_video_desc">抖音 / 快手 / 微博 / AcFun 免登录；小红书需登录后解析；哔哩哔哩登录后画质更高，Pixiv 未登录只能解析部分公开作品、粘贴浏览器 Cookie 后可解析全部作品</string>
-    <string name="vm_about_feature_preview_title">在线预览与播放</string>
-    <string name="vm_about_feature_preview_desc">图片 / 视频 / 音频在线看（自动带请求头），网盘里的文本文件也能打开</string>
-    <string name="vm_about_feature_mux_title">音视频合轨</string>
-    <string name="vm_about_feature_mux_desc">哔哩哔哩高清是音视频分轨的，应用内部合轨，不需要额外装 ffmpeg</string>
-    <string name="vm_about_feature_download_title">高速分片下载</string>
-    <string name="vm_about_feature_download_desc">多线程并发 + 断点续传，充分利用带宽</string>
-    <string name="vm_about_feature_cleanup_title">取链即删</string>
-    <string name="vm_about_feature_cleanup_desc">转存后立即清理，不留残留</string>
-    <string name="vm_about_feature_credentials_title">凭证本地化</string>
-    <string name="vm_about_feature_credentials_desc">Cookie 加密落库，仅存本机</string>
-    <string name="vm_about_features">功能特性</string>
-    <string name="vm_about_tech_stack">技术栈</string>
-    <string name="vm_about_disclaimer_title">免责声明</string>
-    <string name="vm_about_disclaimer_body">本应用仅供个人学习与技术交流使用，请勿用于任何商业用途。下载内容版权归原作者所有，请于下载后 24 小时内删除。使用本应用产生的任何后果由使用者自行承担。</string>
-    <string name="vm_about_preview_onboarding_title">重新预览欢迎界面</string>
-    <string name="vm_about_preview_onboarding_desc">重新展示首次启动引导页</string>
-    <string name="vm_about_open_source_repo">开源仓库</string>
-
-    <!-- 支持开发 -->
-    <string name="vm_support_title">支持开发</string>
-    <string name="vm_support_tagline">你的支持，是持续维护与更新的动力</string>
-    <string name="vm_support_free_notice">云析完全免费开源，所有功能无需捐赠即可正常使用。如果你觉得它帮到了你，愿意的话可以扫码表达一下心意，你的支持会成为持续维护与更新的动力～</string>
-    <string name="vm_support_thanks">感谢每一位支持者 ❤</string>
-    <string name="vm_support_no_storage_permission">未授予存储权限，无法保存到相册</string>
-    <string name="vm_support_saved_to_gallery">已保存到相册（Pictures/YunX）</string>
-    <string name="vm_support_save_failed">保存失败</string>
-    <string name="vm_support_saved">已保存到相册</string>
-    <string name="vm_support_save_qr_of">保存 %1$s 的二维码</string>
-    <string name="vm_support_saved_hint">✓ 二维码已保存到 相册/Pictures/YunX</string>
-    <string name="vm_support_role_author">作者 CYQawa</string>
-    <string name="vm_support_role_collaborator">协作者 tidain</string>
-    <string name="vm_support_qr_hint">保存二维码到相册后，打开微信「扫一扫」即可捐赠</string>
-    <string name="vm_support_next_card">（下一张）</string>
-    <string name="vm_support_swipe_hint">左右滑动切换</string>
-    <string name="vm_support_wechat_donate">微信扫码捐赠</string>
-    <string name="vm_support_qr_content_desc">%1$s 的微信捐赠码%2$s</string>
 
     <!-- 主界面 -->
     <string name="vm_main_checking_update">正在检查更新…</string>

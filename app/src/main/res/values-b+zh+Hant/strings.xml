@@ -11,7 +11,6 @@
     <string name="language_en">English</string>
     <string name="language_ja">日本語</string>
     <string name="language_fr">Français</string>
-    <string name="section_language">語言</string>
 
     <string name="tab_resolve">解析</string>
     <string name="tab_account">帳號</string>
@@ -20,49 +19,9 @@
 
     <string name="action_back">返回</string>
     <string name="action_cancel">取消</string>
-    <string name="action_apply">套用</string>
 
-    <string name="theme_title">主題與外觀</string>
-    <string name="section_appearance_mode">外觀模式</string>
-    <string name="appearance_mode_hint">選擇應用程式的明暗外觀</string>
-    <string name="appearance_follow_system">跟隨系統</string>
-    <string name="appearance_light">淺色</string>
-    <string name="appearance_dark">深色</string>
-    <string name="section_file_name">檔案名稱顯示</string>
 
     <!-- 圖片展示 -->
-    <string name="section_image_display">圖片展示</string>
-    <string name="image_scroll_title">圖集連續捲動</string>
-    <string name="image_scroll_desc">關閉時每 10 張一頁、用分頁條翻頁；開啟後一屏到底捲動</string>
-    <string name="file_name_hint">檔案名稱過長時的呈現方式</string>
-    <string name="file_name_marquee">跑馬燈捲動</string>
-    <string name="file_name_multiline">多行顯示</string>
-    <string name="theme_color_title">主題色</string>
-    <string name="theme_color_summary_dynamic">動態色彩（跟隨桌布）</string>
-    <string name="theme_color_summary_custom">自訂顏色</string>
-    <string name="theme_color_summary_default">預設藍色</string>
-    <string name="theme_color_dynamic_switch">動態色彩</string>
-    <string name="theme_color_dynamic_hint">從系統桌布自動取色</string>
-    <string name="theme_color_palette_label">主題顏色</string>
-    <string name="color_custom">自訂</string>
-    <string name="section_desktop_icon">桌面圖示</string>
-    <string name="icon_classic">經典圖示</string>
-    <string name="icon_new">新圖示</string>
-    <string name="icon_apply_hint">Android 12+ 立即生效；部分裝置需回到桌面或重新啟動啟動器後檢視。</string>
-    <string name="color_hex_desc">十六進位顏色</string>
-    <string name="color_hue">色相</string>
-    <string name="color_saturation">飽和度</string>
-    <string name="color_value">明度</string>
-    <string name="color_blue">藍色</string>
-    <string name="color_indigo">靛藍</string>
-    <string name="color_purple">紫色</string>
-    <string name="color_rose">玫瑰紅</string>
-    <string name="color_red">紅色</string>
-    <string name="color_orange">橙色</string>
-    <string name="color_gold">金黃</string>
-    <string name="color_green">綠色</string>
-    <string name="color_cyan">青色</string>
-    <string name="color_sky">天藍</string>
 
     <string name="section_download">下載</string>
     <string name="settings_download_engine">下載引擎</string>
@@ -75,8 +34,6 @@
     <string name="settings_no_transfer">免轉存下載</string>
     <string name="settings_keep_downloading">鎖定螢幕後保持下載</string>
     <string name="settings_notification_progress">通知列下載進度</string>
-    <string name="section_appearance">外觀</string>
-    <string name="settings_theme_entry">主題與外觀</string>
     <string name="section_general">一般</string>
     <string name="settings_thumbnails">清單縮圖</string>
     <string name="settings_clipboard_detect">自動辨識剪貼簿</string>
@@ -90,15 +47,8 @@
     <string name="settings_import_auth">匯入認證資訊</string>
     <string name="section_link_open">連結喚起</string>
     <string name="settings_link_open">網盤連結一鍵喚起</string>
-    <string name="section_about">關於</string>
-    <string name="settings_about_app">關於雲析</string>
-    <string name="settings_support_dev">支持開發</string>
-    <string name="settings_qq_group">QQ 交流群</string>
-    <string name="settings_github_repo">GitHub 儲存庫</string>
 
     <!-- ================= 二級設定頁入口 ================= -->
-    <string name="settings_language">語言</string>
-    <string name="settings_language_desc">介面語言：%1$s</string>
     <string name="settings_download_settings">下載設定</string>
     <string name="settings_download_settings_desc">並行、限速、重試與背景下載</string>
     <string name="settings_network_update">網路與更新</string>
@@ -110,7 +60,6 @@
     <string name="section_update">更新</string>
     <string name="section_network">網路</string>
 
-    <string name="language_page_hint">選擇應用程式介面語言。切換後介面立即更新，無需重新啟動。</string>
     <string name="download_settings_page_hint">以下選項影響下載行為，修改後對新任務生效，正在下載的任務不受影響。</string>
     <string name="network_update_page_hint">更新來源與網路連線相關設定。代理僅用於存取 GitHub 等海外資源，不影響網盤解析。</string>
 
@@ -121,7 +70,6 @@
     <string name="settings_download_dir_desc_engine_default">Gopeed 預設 %1$s（點擊自訂）</string>
     <string name="settings_download_dir_desc_custom">已自訂：%1$s</string>
     <string name="settings_download_dir_desc_default">預設 %1$s（點擊自訂）</string>
-    <string name="settings_theme_entry_desc">主題色、動態色彩與深色模式</string>
     <string name="settings_thumbnails_desc_on">圖片檔案在清單中顯示縮圖（需向網盤取圖，會多花一點流量）</string>
     <string name="settings_thumbnails_desc_off">已關閉，清單只顯示檔案圖示（不發取圖請求）</string>
     <string name="settings_clipboard_detect_desc_on">複製分享連結後自動提示解析</string>
@@ -131,10 +79,6 @@
     <string name="settings_export_auth_desc">使用至少 8 位密碼加密網盤與影音平台的 Cookie/JWT 後匯出</string>
     <string name="settings_import_auth_desc">選擇加密或明文的認證備份檔案，還原網盤與影音平台登入</string>
     <string name="settings_link_open_desc">點分享連結（或分享到雲析）直接進來解析；可依平台逐個開關</string>
-    <string name="settings_about_app_desc">版本資訊、支援平台與技術說明</string>
-    <string name="settings_support_dev_desc">微信掃碼捐贈，支持專案持續維護</string>
-    <string name="settings_qq_group_desc">群號 %1$s（點擊加入群聊，長按複製群號）</string>
-    <string name="settings_github_repo_desc">%1$s · 檢視原始碼與回報問題</string>
 
     <string name="settings_max_tasks_desc">同時下載 %1$d 個任務，超出的排隊等待（內建下載器與 Gopeed 引擎共用）</string>
     <string name="settings_speed_limit_desc_unlimited">不限制下載速度</string>
@@ -246,7 +190,6 @@
     <string name="platform_ilanzou">藍奏雲優享版</string>
     <string name="platform_lanzou">藍奏雲</string>
     <string name="platform_github">GitHub</string>
-    <string name="snack_no_browser_link_copied">未找到可用的瀏覽器，已複製連結</string>
     <string name="snack_gopeed_dir_updated">Gopeed 下載目錄已更新：%1$s</string>
     <string name="snack_engine_dir_no_real_path">這個位置拿不到真實路徑，請手動輸入目錄</string>
     <string name="snack_dir_not_writable_hint">這個目錄不可寫，請手動輸入或先授予「所有檔案存取」</string>
@@ -256,8 +199,6 @@
     <string name="snack_auth_imported">已恢復 %1$d 個平台的認證資訊</string>
     <string name="snack_folder_picker_unavailable">無法開啟資料夾選擇器，請復原或啟用系統檔案選擇器後重試</string>
     <string name="snack_download_dir_reset">已恢復預設下載目錄</string>
-    <string name="snack_qq_not_installed">未安裝 QQ，已複製群號：%1$s</string>
-    <string name="snack_qq_group_copied">已複製群號：%1$s</string>
     <string name="snack_dir_not_writable">這個目錄不可寫</string>
     <string name="snack_gopeed_dir_set">Gopeed 下載目錄已設為 %1$s</string>
     <string name="snack_log_shared">已分享日誌</string>

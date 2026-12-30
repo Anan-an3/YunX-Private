@@ -20,8 +20,6 @@ package com.yunx.app.ui.screens
 
 import android.Manifest
 import android.content.ActivityNotFoundException
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -58,17 +56,12 @@ import androidx.compose.material.icons.outlined.Article
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Power
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Restore
@@ -78,7 +71,6 @@ import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.SwitchAccount
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.VolunteerActivism
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -134,10 +126,8 @@ import com.yunx.app.ui.SnackbarController
 import com.yunx.app.ui.components.YunXLoading
 import com.yunx.app.ui.theme.ListGroupGap
 import com.yunx.app.ui.theme.ListGroupPos
-import com.yunx.app.ui.theme.LocaleController
 import com.yunx.app.ui.theme.ThemeController
 import com.yunx.app.ui.theme.listGroupShape
-import com.yunx.app.util.AppLinks
 import com.yunx.app.util.AppStrings
 import com.yunx.app.util.DiagnosticLog
 import com.yunx.app.util.LogExporter
@@ -192,24 +182,9 @@ internal fun openNotificationSettings(context: Context) {
     }
 }
 
-/** 复制文本到剪贴板（写剪贴板不受「自动识别剪贴板」开关约束，见 Agent.md §3.22） */
-private fun copyToClipboard(context: Context, text: String) {
-    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    cm.setPrimaryClip(ClipData.newPlainText("yunx_contact", text))
-}
-
-/** 用系统浏览器打开链接：没有可用浏览器时退化成复制链接，不静默失败 */
-private fun openUrl(context: Context, url: String) {
-    runCatching {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-    }.onFailure {
-        copyToClipboard(context, url)
-        SnackbarController.show(AppStrings.get(R.string.snack_no_browser_link_copied))
-    }
-}
-
 /**
- * 设置页：下载线程数设置 + 主题外观 + 检查更新 + 日志与认证信息。
+ * 设置页：下载线程数设置 + 检查更新 + 日志与认证信息。
+ * （「外观」「关于」两个分区已删除：主题/语言按已保存值或系统默认继续工作，只是不能再改。）
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -217,29 +192,19 @@ fun SettingsScreen(
     scrollBehavior: TopAppBarScrollBehavior,
     /**
      * 容器变换（Container Transform）源侧修饰符：由 MainScreen 在 SharedTransitionLayout 作用域内构造
-     * （设置页自己拿不到那个作用域），分别挂到「主题与外观 / 关于云析 / 支持开发 / 下载引擎」这四行上。
+     * （设置页自己拿不到那个作用域），分别挂到「下载引擎 / 链接唤起」等能进入独立页面的行上。
      */
-    themeRowModifier: Modifier = Modifier,
-    aboutRowModifier: Modifier = Modifier,
-    supportRowModifier: Modifier = Modifier,
     engineRowModifier: Modifier = Modifier,
     /** 「链接唤起」行的容器变换源侧修饰符（同上，由 MainScreen 构造） */
     linkOpenRowModifier: Modifier = Modifier,
-    /** 「语言」行的容器变换源侧修饰符（同上，由 MainScreen 构造） */
-    languageRowModifier: Modifier = Modifier,
     /** 「下载设置」行的容器变换源侧修饰符（同上，由 MainScreen 构造） */
     downloadSettingsRowModifier: Modifier = Modifier,
     /** 「网络与更新」行的容器变换源侧修饰符（同上，由 MainScreen 构造） */
     networkUpdateRowModifier: Modifier = Modifier,
-    onThemeClick: () -> Unit,
-    onAboutClick: () -> Unit,
-    onSupportClick: () -> Unit,
     /** 打开下载引擎页（两套下载器切换、导入内核、引擎启停与状态） */
     onGopeedClick: () -> Unit,
     /** 打开「链接唤起」页（深链接注册项的逐个开关） */
     onLinkOpenClick: () -> Unit,
-    /** 打开「语言」页（界面语言单选列表） */
-    onLanguageClick: () -> Unit,
     /** 打开「下载设置」页（并发 / 限速 / 重试 / 后台下载） */
     onDownloadSettingsClick: () -> Unit,
     /** 打开「网络与更新」页（预发布 / GitHub 镜像 / 网络代理） */
@@ -486,34 +451,6 @@ fun SettingsScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        SectionLabel(stringResource(R.string.section_appearance))
-        SettingsItem(
-            icon = Icons.Outlined.Palette,
-            shape = listGroupShape(ListGroupPos.FIRST),
-            title = stringResource(R.string.settings_theme_entry),
-            description = stringResource(R.string.settings_theme_entry_desc),
-            // 容器变换的源：点击后这一行会长成「主题与外观」整页（key 需与 MainScreen 一致）
-            modifier = themeRowModifier,
-            onClick = onThemeClick
-        )
-
-        Spacer(modifier = Modifier.height(ListGroupGap))
-
-        // 语言：进入二级页选择界面语言（下拉框难以做到完美，改用二级页）
-        SettingsItem(
-            icon = Icons.Outlined.Language,
-            shape = listGroupShape(ListGroupPos.LAST),
-            title = stringResource(R.string.settings_language),
-            description = stringResource(
-                R.string.settings_language_desc,
-                stringResource(LocaleController.language.labelRes)
-            ),
-            modifier = languageRowModifier,
-            onClick = onLanguageClick
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
         SectionLabel(stringResource(R.string.section_general))
         SettingsItem(
             icon = Icons.Outlined.Image,
@@ -561,7 +498,8 @@ fun SettingsScreen(
             shape = listGroupShape(ListGroupPos.MIDDLE),
             title = stringResource(R.string.settings_check_update),
             description = stringResource(R.string.settings_check_update_desc),
-            onClick = onCheckUpdate
+            onClick = onCheckUpdate,
+            onLongClick = { showDevMenu = true } // 长按打开隐藏开发调试菜单（原挂在已删除的「关于云析」行上）
         )
 
         Spacer(modifier = Modifier.height(ListGroupGap))
@@ -617,56 +555,6 @@ fun SettingsScreen(
             onClick = onLinkOpenClick
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
-
-        SectionLabel(stringResource(R.string.section_about))
-        SettingsItem(
-            icon = Icons.Outlined.Info,
-            shape = listGroupShape(ListGroupPos.FIRST),
-            title = stringResource(R.string.settings_about_app),
-            description = stringResource(R.string.settings_about_app_desc),
-            modifier = aboutRowModifier,
-            onClick = onAboutClick,
-            onLongClick = { showDevMenu = true } // 长按打开隐藏开发调试菜单
-        )
-
-        Spacer(modifier = Modifier.height(ListGroupGap))
-        SettingsItem(
-            icon = Icons.Outlined.VolunteerActivism,
-            shape = listGroupShape(ListGroupPos.MIDDLE),
-            title = stringResource(R.string.settings_support_dev),
-            description = stringResource(R.string.settings_support_dev_desc),
-            modifier = supportRowModifier,
-            onClick = onSupportClick
-        )
-
-        Spacer(modifier = Modifier.height(ListGroupGap))
-        SettingsItem(
-            icon = Icons.Outlined.Groups,
-            shape = listGroupShape(ListGroupPos.MIDDLE),
-            title = stringResource(R.string.settings_qq_group),
-            description = stringResource(R.string.settings_qq_group_desc, AppLinks.QQ_GROUP),
-            // 优先拉起 QQ 群卡片；设备上没装 QQ 时退回复制群号，保证入口永远可用
-            onClick = {
-                if (!AppLinks.openQQGroup(context)) {
-                    copyToClipboard(context, AppLinks.QQ_GROUP)
-                    SnackbarController.show(AppStrings.get(R.string.snack_qq_not_installed, AppLinks.QQ_GROUP))
-                }
-            },
-            onLongClick = {
-                copyToClipboard(context, AppLinks.QQ_GROUP)
-                SnackbarController.show(AppStrings.get(R.string.snack_qq_group_copied, AppLinks.QQ_GROUP))
-            }
-        )
-
-        Spacer(modifier = Modifier.height(ListGroupGap))
-        SettingsItem(
-            icon = Icons.Outlined.Code,
-            shape = listGroupShape(ListGroupPos.LAST),
-            title = stringResource(R.string.settings_github_repo),
-            description = stringResource(R.string.settings_github_repo_desc, AppLinks.GITHUB_REPO_DISPLAY),
-            onClick = { openUrl(context, AppLinks.GITHUB_REPO) }
-        )
     }
 
     // Gopeed 下载目录手输弹窗：SAF 反解不到真实路径（第三方 provider / 选择器不可用）时的兜底。
@@ -810,7 +698,7 @@ fun SettingsScreen(
         )
     }
 
-    // 隐藏开发调试菜单（长按「关于云析」打开）
+    // 隐藏开发调试菜单（长按「检查更新」打开）
     if (showDevMenu) {
         AlertDialog(
             onDismissRequest = { showDevMenu = false },

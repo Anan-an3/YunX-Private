@@ -75,58 +75,8 @@
     <string name="vm_update_open_github_page">Ouvrir la page GitHub</string>
 
     <!-- À propos -->
-    <string name="vm_about_title">À propos de YunX</string>
-    <string name="vm_about_intro_title">À propos de l\'application</string>
-    <string name="vm_about_intro_desc">YunX est un outil d\'analyse et de téléchargement rapide de liens de partage de drives / vidéos. Collez un lien : les partages de drive peuvent être parcourus et téléchargés rapidement, les liens vidéo sont analysés en liens directs et images originales, et les images / vidéos / audios peuvent être prévisualisés et lus en ligne.</string>
-    <string name="vm_about_license">Ce projet est open source sous licence GNU AGPL-3.0</string>
-    <string name="vm_about_version_footer">YunX v%1$s · Made with ❤ and deepseek</string>
-    <string name="vm_about_icon">Icône YunX</string>
-    <string name="vm_about_app_name">YunX</string>
-    <string name="vm_about_version_name">YunX · v%1$s (%2$d)</string>
-    <string name="vm_about_tagline">Analyse de liens de drive / vidéo et téléchargements rapides</string>
-    <string name="vm_about_supported_platforms">Plateformes prises en charge</string>
-    <string name="vm_about_drives">Drives</string>
-    <string name="vm_about_video_parsing">Analyse vidéo</string>
-    <string name="vm_about_feature_netdisk_title">Analyse des partages de drive</string>
-    <string name="vm_about_feature_netdisk_desc">Détection des liens directs pour Quark / UC / Xunlei / Baidu / 139 / 123 / 115 / Guangya / Lanzou / Lanzou Premium</string>
-    <string name="vm_about_feature_video_title">Analyse des liens vidéo</string>
-    <string name="vm_about_feature_video_desc">Douyin / Kuaishou / Weibo / AcFun sans connexion ; Xiaohongshu nécessite une connexion ; Bilibili offre une meilleure qualité après connexion ; Pixiv ne résout que certaines œuvres publiques sans connexion, collez le cookie de votre navigateur pour résoudre toutes les œuvres</string>
-    <string name="vm_about_feature_preview_title">Aperçu et lecture en ligne</string>
-    <string name="vm_about_feature_preview_desc">Affichez images / vidéos / audios en ligne (en-têtes de requête ajoutés automatiquement) ; les fichiers texte des drives peuvent aussi être ouverts</string>
-    <string name="vm_about_feature_mux_title">Fusion audio/vidéo</string>
-    <string name="vm_about_feature_mux_desc">La haute définition de Bilibili est séparée en pistes audio et vidéo ; l\'application les fusionne en interne, aucun ffmpeg supplémentaire n\'est nécessaire</string>
-    <string name="vm_about_feature_download_title">Téléchargement fragmenté haute vitesse</string>
-    <string name="vm_about_feature_download_desc">Connexions multithread + reprise pour exploiter pleinement la bande passante</string>
-    <string name="vm_about_feature_cleanup_title">Suppression après extraction</string>
-    <string name="vm_about_feature_cleanup_desc">Nettoyage immédiat après la sauvegarde, aucun résidu</string>
-    <string name="vm_about_feature_credentials_title">Identifiants locaux</string>
-    <string name="vm_about_feature_credentials_desc">Les cookies sont chiffrés et stockés uniquement sur cet appareil</string>
-    <string name="vm_about_features">Fonctionnalités</string>
-    <string name="vm_about_tech_stack">Pile technique</string>
-    <string name="vm_about_disclaimer_title">Avertissement</string>
-    <string name="vm_about_disclaimer_body">Cette application est destinée uniquement à l\'apprentissage personnel et aux échanges techniques ; ne l\'utilisez pas à des fins commerciales. Les contenus téléchargés sont protégés par le droit d\'auteur de leurs auteurs originaux ; supprimez-les dans les 24 heures suivant le téléchargement. L\'utilisateur assume l\'entière responsabilité des conséquences de l\'utilisation de cette application.</string>
-    <string name="vm_about_preview_onboarding_title">Revoir l\'écran de bienvenue</string>
-    <string name="vm_about_preview_onboarding_desc">Réafficher le guide du premier lancement</string>
-    <string name="vm_about_open_source_repo">Dépôt source</string>
 
     <!-- Soutien au développement -->
-    <string name="vm_support_title">Soutenir le développement</string>
-    <string name="vm_support_tagline">Votre soutien fait vivre la maintenance et les mises à jour</string>
-    <string name="vm_support_free_notice">YunX est entièrement gratuit et open source ; toutes les fonctionnalités sont utilisables sans don. Si l\'application vous a aidé et que vous le souhaitez, scannez le code pour exprimer votre reconnaissance — votre soutien fait vivre la maintenance et les mises à jour~</string>
-    <string name="vm_support_thanks">Merci à chaque soutien ❤</string>
-    <string name="vm_support_no_storage_permission">Autorisation de stockage non accordée ; impossible d\'enregistrer dans la galerie</string>
-    <string name="vm_support_saved_to_gallery">Enregistré dans la galerie (Pictures/YunX)</string>
-    <string name="vm_support_save_failed">Échec de l\'enregistrement</string>
-    <string name="vm_support_saved">Enregistré dans la galerie</string>
-    <string name="vm_support_save_qr_of">Enregistrer le QR code de %1$s</string>
-    <string name="vm_support_saved_hint">✓ QR code enregistré dans Galerie/Pictures/YunX</string>
-    <string name="vm_support_role_author">Auteur CYQawa</string>
-    <string name="vm_support_role_collaborator">Collaborateur tidain</string>
-    <string name="vm_support_qr_hint">Enregistrez le QR code dans votre galerie, puis ouvrez « Scanner » dans WeChat pour faire un don</string>
-    <string name="vm_support_next_card">(Suivant)</string>
-    <string name="vm_support_swipe_hint">Balayez vers la gauche ou la droite</string>
-    <string name="vm_support_wechat_donate">Faire un don via le QR code WeChat</string>
-    <string name="vm_support_qr_content_desc">QR code de don WeChat de %1$s%2$s</string>
 
     <!-- Écran principal -->
     <string name="vm_main_checking_update">Vérification des mises à jour…</string>

@@ -368,7 +368,8 @@ class SettingsRepository(context: Context) {
     /**
      * 应用语言：空串=跟随系统；否则为 BCP47 标签（zh-Hans / zh-Hant / en / ja / fr）。
      * ★ 真正生效靠 [com.yunx.app.ui.theme.LocaleController.wrap] 在 Activity.attachBaseContext 里包 Context，
-     *   单改这里不会立刻切换语言，改完需要重建 Activity（见 ThemeScreen 的语言分区）。
+     *   单改这里不会立刻切换语言，改完需要重建 Activity。（设置页「外观」分区已删除，无 UI 入口改它，
+     *   已保存值继续生效，空串跟随系统。）
      */
     var appLanguage: String
         get() = prefs.getString("app_language", "") ?: ""

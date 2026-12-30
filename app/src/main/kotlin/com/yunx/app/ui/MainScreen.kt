@@ -162,22 +162,18 @@ import com.yunx.app.ui.login.VideoLoginScreen
 import com.yunx.app.ui.navigation.MainTab
 import com.yunx.app.ui.preview.MediaPreviewScreen
 import com.yunx.app.ui.preview.PreviewLauncher
-import com.yunx.app.ui.screens.AboutScreen
 import com.yunx.app.ui.screens.BookmarkScreen
 import com.yunx.app.ui.screens.DownloadScreen
 import com.yunx.app.ui.screens.DriveScreen
 import com.yunx.app.ui.screens.DownloadEngineScreen
 import com.yunx.app.ui.screens.DownloadSettingsScreen
 import com.yunx.app.ui.screens.HistoryScreen
-import com.yunx.app.ui.screens.LanguageScreen
 import com.yunx.app.ui.screens.LinkOpenScreen
 import com.yunx.app.ui.screens.MultiAccountDownloadScreen
 import com.yunx.app.ui.screens.NetworkUpdateScreen
 import com.yunx.app.ui.screens.OnboardingScreen
 import com.yunx.app.ui.screens.ResolveScreen
 import com.yunx.app.ui.screens.SettingsScreen
-import com.yunx.app.ui.screens.SupportScreen
-import com.yunx.app.ui.screens.ThemeScreen
 import com.yunx.app.ui.screens.UpdateSheet
 import com.yunx.app.ui.viewmodel.BaiduAccountViewModel
 import com.yunx.app.ui.viewmodel.BaiduCloudViewModel
@@ -220,11 +216,8 @@ import com.yunx.app.ui.theme.effectsFast
 
 /**
  * 容器变换的共享 key：源（设置页那一行）与目标（叠加页）必须用同一个 key，形变才会发生。
- * 两处都在本文件里构造（源侧修饰符见 MainScreen 里 themeRowModifier 等，目标侧见 OverlayPage 的调用处）。
+ * 两处都在本文件里构造（源侧修饰符见 MainScreen 里 engineRowModifier 等，目标侧见 OverlayPage 的调用处）。
  */
-internal const val OVERLAY_KEY_ABOUT = "overlay-about"
-internal const val OVERLAY_KEY_SUPPORT = "overlay-support"
-internal const val OVERLAY_KEY_THEME = "overlay-theme"
 
 /** 收藏页从顶栏图标进入，没有"被点的那一项"，不做共享元素形变（普通淡入即可） */
 internal const val OVERLAY_KEY_BOOKMARKS = "overlay-bookmarks"
@@ -240,9 +233,6 @@ internal const val OVERLAY_KEY_LINK_OPEN = "overlay-link-open"
 
 /** 多账号下载（两个实验性开关）设置页：从设置页那一行进入 */
 internal const val OVERLAY_KEY_MULTI_ACCOUNT = "overlay-multi-account"
-
-/** 语言选择页：从设置页「语言」那一行进入，整行长成整页 */
-internal const val OVERLAY_KEY_LANGUAGE = "overlay-language"
 
 /** 下载设置页：从设置页「下载设置」那一行进入，整行长成整页 */
 internal const val OVERLAY_KEY_DOWNLOAD_SETTINGS = "overlay-download-settings"
@@ -310,12 +300,8 @@ fun MainScreen(
     var videoLoginPlatform by rememberSaveable { mutableStateOf<VideoPlatform?>(null) }
     // 本次视频登录是否算「新增账号」（账号弹窗点「添加账号」时为 true，登录后落成新的一行）
     var videoLoginAsNewAccount by rememberSaveable { mutableStateOf(false) }
-    var showAbout by rememberSaveable { mutableStateOf(false) }
-    var showSupport by rememberSaveable { mutableStateOf(false) }
-    var showTheme by rememberSaveable { mutableStateOf(false) }
     var showLinkOpen by rememberSaveable { mutableStateOf(false) }
     var showMultiAccountDownload by rememberSaveable { mutableStateOf(false) }
-    var showLanguage by rememberSaveable { mutableStateOf(false) }
     var showDownloadSettings by rememberSaveable { mutableStateOf(false) }
     var showNetworkUpdate by rememberSaveable { mutableStateOf(false) }
     var showBookmarks by rememberSaveable { mutableStateOf(false) }
@@ -1054,12 +1040,8 @@ fun MainScreen(
 
     // 当前叠加页路由（null = 主界面）：容器变换用它当"源/目标"的共享 key
     val overlayRoute = when {
-        showAbout -> OVERLAY_KEY_ABOUT
-        showSupport -> OVERLAY_KEY_SUPPORT
-        showTheme -> OVERLAY_KEY_THEME
         showLinkOpen -> OVERLAY_KEY_LINK_OPEN
         showMultiAccountDownload -> OVERLAY_KEY_MULTI_ACCOUNT
-        showLanguage -> OVERLAY_KEY_LANGUAGE
         showDownloadSettings -> OVERLAY_KEY_DOWNLOAD_SETTINGS
         showNetworkUpdate -> OVERLAY_KEY_NETWORK_UPDATE
         showHistory -> OVERLAY_KEY_HISTORY
@@ -1111,19 +1093,7 @@ fun MainScreen(
                 // ★ rememberSharedContentState 是 @Composable，必须在 composable 作用域里直接调用，
                 //   不能包在普通 lambda 里延迟构造 —— 所以这里一次性建好再传下去。
                 val sourceScope = this
-                val themeRowModifier = Modifier.sharedBounds(
-                    rememberSharedContentState(OVERLAY_KEY_THEME),
-                    animatedVisibilityScope = sourceScope
-                )
-                val aboutRowModifier = Modifier.sharedBounds(
-                    rememberSharedContentState(OVERLAY_KEY_ABOUT),
-                    animatedVisibilityScope = sourceScope
-                )
-                val supportRowModifier = Modifier.sharedBounds(
-                    rememberSharedContentState(OVERLAY_KEY_SUPPORT),
-                    animatedVisibilityScope = sourceScope
-                )
-                // 「下载引擎」行 → 下载引擎页：和上面三行同样走容器变换（整行长成整页）
+                // 「下载引擎」行 → 下载引擎页：走容器变换（整行长成整页）
                 val engineRowModifier = Modifier.sharedBounds(
                     rememberSharedContentState(OVERLAY_KEY_GOPEED),
                     animatedVisibilityScope = sourceScope
@@ -1131,11 +1101,6 @@ fun MainScreen(
                 // 「链接唤起」行 → 链接唤起设置页：同样走容器变换
                 val linkOpenRowModifier = Modifier.sharedBounds(
                     rememberSharedContentState(OVERLAY_KEY_LINK_OPEN),
-                    animatedVisibilityScope = sourceScope
-                )
-                // 「语言」行 → 语言选择页
-                val languageRowModifier = Modifier.sharedBounds(
-                    rememberSharedContentState(OVERLAY_KEY_LANGUAGE),
                     animatedVisibilityScope = sourceScope
                 )
                 // 「下载设置」行 → 下载设置页
@@ -1403,20 +1368,12 @@ fun MainScreen(
                                 )
                                 MainTab.Settings -> SettingsScreen(
                                     scrollBehavior = scrollBehavior,
-                                    themeRowModifier = themeRowModifier,
-                                    aboutRowModifier = aboutRowModifier,
-                                    supportRowModifier = supportRowModifier,
                                     engineRowModifier = engineRowModifier,
                                     linkOpenRowModifier = linkOpenRowModifier,
-                                    languageRowModifier = languageRowModifier,
                                     downloadSettingsRowModifier = downloadSettingsRowModifier,
                                     networkUpdateRowModifier = networkUpdateRowModifier,
-                                    onThemeClick = { showTheme = true },
-                                    onAboutClick = { showAbout = true },
-                                    onSupportClick = { showSupport = true },
                                     onGopeedClick = { showGopeed = true },
                                     onLinkOpenClick = { showLinkOpen = true },
-                                    onLanguageClick = { showLanguage = true },
                                     onDownloadSettingsClick = { showDownloadSettings = true },
                                     onNetworkUpdateClick = { showNetworkUpdate = true },
                                     backupManager = backupManager,
@@ -1508,7 +1465,7 @@ fun MainScreen(
                 val route = shownRoute
                 if (route != null) {
                     OverlayPage(
-                        // 收藏页的"源"是顶栏那个书签图标（见上），其余三页是设置页里被点的那一行；
+                        // 收藏页的"源"是顶栏那个书签图标（见上），其余页是设置页里被点的那一行；
                         // 两者都用同一个 route key，所以这里不再需要特例分支
                         modifier = Modifier.sharedBounds(
                             rememberSharedContentState(route),
@@ -1516,24 +1473,10 @@ fun MainScreen(
                         )
                     ) {
                         when (route) {
-                            OVERLAY_KEY_ABOUT -> AboutScreen(
-                                onBack = { showAbout = false },
-                                onPreviewOnboarding = {
-                                    context.getSharedPreferences("yunx_prefs", android.content.Context.MODE_PRIVATE)
-                                        .edit()
-                                        .putBoolean("onboarding_shown", false)
-                                        .apply()
-                                    showAbout = false
-                                    showOnboarding = true
-                                }
-                            )
-                            OVERLAY_KEY_SUPPORT -> SupportScreen(onBack = { showSupport = false })
-                            OVERLAY_KEY_THEME -> ThemeScreen(onBack = { showTheme = false })
                             OVERLAY_KEY_LINK_OPEN -> LinkOpenScreen(onBack = { showLinkOpen = false })
                             OVERLAY_KEY_MULTI_ACCOUNT -> MultiAccountDownloadScreen(
                                 onBack = { showMultiAccountDownload = false }
                             )
-                            OVERLAY_KEY_LANGUAGE -> LanguageScreen(onBack = { showLanguage = false })
                             OVERLAY_KEY_DOWNLOAD_SETTINGS -> DownloadSettingsScreen(
                                 onBack = { showDownloadSettings = false },
                                 // 「多账号下载」入口透传给下载设置页

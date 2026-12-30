@@ -74,58 +74,8 @@
     <string name="vm_update_open_github_page">Open GitHub page</string>
 
     <!-- About -->
-    <string name="vm_about_title">About YunX</string>
-    <string name="vm_about_intro_title">About the app</string>
-    <string name="vm_about_intro_desc">YunX is a tool for parsing drive / video share links and downloading them at high speed. Paste a link: drive shares can be browsed and downloaded fast; video links are resolved into direct links and original images; images / videos / audio can all be previewed and played online.</string>
-    <string name="vm_about_license">This project is open source under GNU AGPL-3.0</string>
-    <string name="vm_about_version_footer">YunX v%1$s · Made with ❤ and deepseek</string>
-    <string name="vm_about_icon">YunX icon</string>
-    <string name="vm_about_app_name">YunX</string>
-    <string name="vm_about_version_name">YunX · v%1$s (%2$d)</string>
-    <string name="vm_about_tagline">Drive / video link parsing and high-speed downloads</string>
-    <string name="vm_about_supported_platforms">Supported platforms</string>
-    <string name="vm_about_drives">Drives</string>
-    <string name="vm_about_video_parsing">Video parsing</string>
-    <string name="vm_about_feature_netdisk_title">Drive share parsing</string>
-    <string name="vm_about_feature_netdisk_desc">Direct link detection for Quark / UC / Xunlei / Baidu / 139 / 123 / 115 / Guangya / Lanzou / Lanzou Premium</string>
-    <string name="vm_about_feature_video_title">Video link parsing</string>
-    <string name="vm_about_feature_video_desc">Douyin / Kuaishou / Weibo / AcFun work without login; Xiaohongshu requires login; Bilibili offers higher quality after login; Pixiv only resolves some public works without login, paste your browser cookie to resolve all works</string>
-    <string name="vm_about_feature_preview_title">Online preview &amp; playback</string>
-    <string name="vm_about_feature_preview_desc">View images / videos / audio online (request headers added automatically); text files in drives can also be opened</string>
-    <string name="vm_about_feature_mux_title">Audio/video muxing</string>
-    <string name="vm_about_feature_mux_desc">Bilibili HD comes as separate audio and video tracks; the app muxes them internally, no extra ffmpeg needed</string>
-    <string name="vm_about_feature_download_title">High-speed chunked downloads</string>
-    <string name="vm_about_feature_download_desc">Multi-threaded concurrency + resumable downloads make full use of your bandwidth</string>
-    <string name="vm_about_feature_cleanup_title">Delete after resolving</string>
-    <string name="vm_about_feature_cleanup_desc">Cleaned up immediately after saving, no leftovers</string>
-    <string name="vm_about_feature_credentials_title">Local credentials</string>
-    <string name="vm_about_feature_credentials_desc">Cookies are encrypted and stored only on this device</string>
-    <string name="vm_about_features">Features</string>
-    <string name="vm_about_tech_stack">Tech stack</string>
-    <string name="vm_about_disclaimer_title">Disclaimer</string>
-    <string name="vm_about_disclaimer_body">This app is for personal learning and technical exchange only; do not use it for any commercial purpose. Downloaded content is copyrighted by its original authors; delete it within 24 hours of downloading. Users bear full responsibility for any consequences of using this app.</string>
-    <string name="vm_about_preview_onboarding_title">Preview welcome screen</string>
-    <string name="vm_about_preview_onboarding_desc">Show the first-launch guide again</string>
-    <string name="vm_about_open_source_repo">Source repository</string>
 
     <!-- Support development -->
-    <string name="vm_support_title">Support development</string>
-    <string name="vm_support_tagline">Your support keeps development and updates going</string>
-    <string name="vm_support_free_notice">YunX is completely free and open source; every feature works without donations. If it has helped you and you would like to, scan the code to show your appreciation — your support keeps development and updates going~</string>
-    <string name="vm_support_thanks">Thanks to every supporter ❤</string>
-    <string name="vm_support_no_storage_permission">Storage permission not granted; cannot save to gallery</string>
-    <string name="vm_support_saved_to_gallery">Saved to gallery (Pictures/YunX)</string>
-    <string name="vm_support_save_failed">Save failed</string>
-    <string name="vm_support_saved">Saved to gallery</string>
-    <string name="vm_support_save_qr_of">Save QR code for %1$s</string>
-    <string name="vm_support_saved_hint">✓ QR code saved to Gallery/Pictures/YunX</string>
-    <string name="vm_support_role_author">Author CYQawa</string>
-    <string name="vm_support_role_collaborator">Collaborator tidain</string>
-    <string name="vm_support_qr_hint">Save the QR code to your gallery, then open WeChat\'s \"Scan\" to donate</string>
-    <string name="vm_support_next_card">(Next)</string>
-    <string name="vm_support_swipe_hint">Swipe left or right</string>
-    <string name="vm_support_wechat_donate">Donate via WeChat QR</string>
-    <string name="vm_support_qr_content_desc">WeChat donation QR code of %1$s%2$s</string>
 
     <!-- Main screen -->
     <string name="vm_main_checking_update">Checking for updates…</string>

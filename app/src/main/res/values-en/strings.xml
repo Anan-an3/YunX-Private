@@ -10,7 +10,6 @@
     <string name="language_en">English</string>
     <string name="language_ja">日本語</string>
     <string name="language_fr">Français</string>
-    <string name="section_language">Language</string>
 
     <string name="tab_resolve">Resolve</string>
     <string name="tab_account">Accounts</string>
@@ -19,49 +18,9 @@
 
     <string name="action_back">Back</string>
     <string name="action_cancel">Cancel</string>
-    <string name="action_apply">Apply</string>
 
-    <string name="theme_title">Theme &amp; Appearance</string>
-    <string name="section_appearance_mode">Appearance</string>
-    <string name="appearance_mode_hint">Choose the light or dark look of the app</string>
-    <string name="appearance_follow_system">Follow system</string>
-    <string name="appearance_light">Light</string>
-    <string name="appearance_dark">Dark</string>
-    <string name="section_file_name">File names</string>
 
     <!-- Image display -->
-    <string name="section_image_display">Image display</string>
-    <string name="image_scroll_title">Continuous scrolling for image sets</string>
-    <string name="image_scroll_desc">Off: 10 images per page with pager controls. On: one continuous scroll.</string>
-    <string name="file_name_hint">How overly long file names are displayed</string>
-    <string name="file_name_marquee">Marquee scroll</string>
-    <string name="file_name_multiline">Multiple lines</string>
-    <string name="theme_color_title">Accent color</string>
-    <string name="theme_color_summary_dynamic">Dynamic color (from wallpaper)</string>
-    <string name="theme_color_summary_custom">Custom color</string>
-    <string name="theme_color_summary_default">Default blue</string>
-    <string name="theme_color_dynamic_switch">Dynamic color</string>
-    <string name="theme_color_dynamic_hint">Pick colors from the system wallpaper automatically</string>
-    <string name="theme_color_palette_label">Theme color</string>
-    <string name="color_custom">Custom</string>
-    <string name="section_desktop_icon">App icon</string>
-    <string name="icon_classic">Classic icon</string>
-    <string name="icon_new">New icon</string>
-    <string name="icon_apply_hint">Applies immediately on Android 12+. Some devices need you to return to the home screen or restart the launcher.</string>
-    <string name="color_hex_desc">Hex color</string>
-    <string name="color_hue">Hue</string>
-    <string name="color_saturation">Saturation</string>
-    <string name="color_value">Brightness</string>
-    <string name="color_blue">Blue</string>
-    <string name="color_indigo">Indigo</string>
-    <string name="color_purple">Purple</string>
-    <string name="color_rose">Rose</string>
-    <string name="color_red">Red</string>
-    <string name="color_orange">Orange</string>
-    <string name="color_gold">Gold</string>
-    <string name="color_green">Green</string>
-    <string name="color_cyan">Cyan</string>
-    <string name="color_sky">Sky blue</string>
 
     <string name="section_download">Downloads</string>
     <string name="settings_download_engine">Download engine</string>
@@ -74,8 +33,6 @@
     <string name="settings_no_transfer">Download without saving to drive</string>
     <string name="settings_keep_downloading">Keep downloading while the screen is off</string>
     <string name="settings_notification_progress">Progress in notification</string>
-    <string name="section_appearance">Appearance</string>
-    <string name="settings_theme_entry">Theme &amp; Appearance</string>
     <string name="section_general">General</string>
     <string name="settings_thumbnails">List thumbnails</string>
     <string name="settings_clipboard_detect">Detect clipboard links</string>
@@ -89,15 +46,8 @@
     <string name="settings_import_auth">Import credentials</string>
     <string name="section_link_open">Link handling</string>
     <string name="settings_link_open">Open drive links with one tap</string>
-    <string name="section_about">About</string>
-    <string name="settings_about_app">About YunX</string>
-    <string name="settings_support_dev">Support development</string>
-    <string name="settings_qq_group">QQ group</string>
-    <string name="settings_github_repo">GitHub repository</string>
 
     <!-- ================= Secondary settings pages ================= -->
-    <string name="settings_language">Language</string>
-    <string name="settings_language_desc">App language: %1$s</string>
     <string name="settings_download_settings">Download settings</string>
     <string name="settings_download_settings_desc">Concurrency, speed limit, retry and background downloading</string>
     <string name="settings_network_update">Network &amp; updates</string>
@@ -109,7 +59,6 @@
     <string name="section_update">Updates</string>
     <string name="section_network">Network</string>
 
-    <string name="language_page_hint">Choose the app language. The interface updates immediately after switching — no restart needed.</string>
     <string name="download_settings_page_hint">These options affect download behavior. Changes apply to new tasks; running downloads are unaffected.</string>
     <string name="network_update_page_hint">Settings for update sources and network connectivity. The proxy is only used for overseas resources such as GitHub and does not affect drive parsing.</string>
 
@@ -120,7 +69,6 @@
     <string name="settings_download_dir_desc_engine_default">Gopeed default %1$s (tap to customize)</string>
     <string name="settings_download_dir_desc_custom">Custom: %1$s</string>
     <string name="settings_download_dir_desc_default">Default %1$s (tap to customize)</string>
-    <string name="settings_theme_entry_desc">Accent color, dynamic color and dark mode</string>
     <string name="settings_thumbnails_desc_on">Show thumbnails for image files in lists (fetches images from the drive, uses extra data)</string>
     <string name="settings_thumbnails_desc_off">Off — lists show file icons only (no image requests)</string>
     <string name="settings_clipboard_detect_desc_on">Prompt to parse after copying a share link</string>
@@ -130,10 +78,6 @@
     <string name="settings_export_auth_desc">Encrypt drive and video-platform cookies/JWT with a password of at least 8 characters, then export</string>
     <string name="settings_import_auth_desc">Pick an encrypted or plain-text credential backup to restore drive and video-platform sign-ins</string>
     <string name="settings_link_open_desc">Open share links directly for parsing (or share to YunX); toggle per platform</string>
-    <string name="settings_about_app_desc">Version info, supported platforms and technical notes</string>
-    <string name="settings_support_dev_desc">Scan the WeChat QR code to donate and keep the project maintained</string>
-    <string name="settings_qq_group_desc">Group ID %1$s (tap to join, long-press to copy)</string>
-    <string name="settings_github_repo_desc">%1$s · Source code and issue tracker</string>
 
     <string name="settings_max_tasks_desc">Download %1$d tasks at once; the rest queue (shared by the built-in downloader and Gopeed engine)</string>
     <string name="settings_speed_limit_desc_unlimited">No speed limit</string>
@@ -245,7 +189,6 @@
     <string name="platform_ilanzou">Lanzou Cloud Premium</string>
     <string name="platform_lanzou">Lanzou Cloud</string>
     <string name="platform_github">GitHub</string>
-    <string name="snack_no_browser_link_copied">No browser available; link copied</string>
     <string name="snack_gopeed_dir_updated">Gopeed download directory updated: %1$s</string>
     <string name="snack_engine_dir_no_real_path">Can\'t get a real path for this location. Enter the directory manually.</string>
     <string name="snack_dir_not_writable_hint">This directory is not writable. Enter it manually or grant \"All files access\" first.</string>
@@ -255,8 +198,6 @@
     <string name="snack_auth_imported">Restored credentials for %1$d platforms</string>
     <string name="snack_folder_picker_unavailable">Can\'t open the folder picker. Restore or enable the system file picker and try again.</string>
     <string name="snack_download_dir_reset">Default download directory restored</string>
-    <string name="snack_qq_not_installed">QQ isn\'t installed; group number copied: %1$s</string>
-    <string name="snack_qq_group_copied">Group number copied: %1$s</string>
     <string name="snack_dir_not_writable">This directory is not writable</string>
     <string name="snack_gopeed_dir_set">Gopeed download directory set to %1$s</string>
     <string name="snack_log_shared">Logs shared</string>

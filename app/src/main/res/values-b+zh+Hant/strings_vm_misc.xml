@@ -74,58 +74,8 @@
     <string name="vm_update_open_github_page">開啟 GitHub 頁面</string>
 
     <!-- 關於 -->
-    <string name="vm_about_title">關於雲析</string>
-    <string name="vm_about_intro_title">應用程式簡介</string>
-    <string name="vm_about_intro_desc">雲析（YunX）是一款網盤 / 影片分享連結解析與高速下載工具。貼上連結即可：網盤分享能瀏覽內容並高速下載，影片連結能解析出直連與原圖，圖片 / 影片 / 音訊都支援線上預覽播放。</string>
-    <string name="vm_about_license">本專案基於 GNU AGPL-3.0 協議開源</string>
-    <string name="vm_about_version_footer">雲析 v%1$s · Made with ❤ and deepseek</string>
-    <string name="vm_about_icon">雲析圖示</string>
-    <string name="vm_about_app_name">雲析</string>
-    <string name="vm_about_version_name">YunX · v%1$s (%2$d)</string>
-    <string name="vm_about_tagline">網盤 / 影片連結解析與高速下載</string>
-    <string name="vm_about_supported_platforms">支援平台</string>
-    <string name="vm_about_drives">網盤</string>
-    <string name="vm_about_video_parsing">影片解析</string>
-    <string name="vm_about_feature_netdisk_title">網盤分享解析</string>
-    <string name="vm_about_feature_netdisk_desc">夸克 / UC / 迅雷 / 百度 / 139 / 123 / 115 / 光鴨 / 藍奏雲 / 藍奏雲優享版 直連識別</string>
-    <string name="vm_about_feature_video_title">影片連結解析</string>
-    <string name="vm_about_feature_video_desc">抖音 / 快手 / 微博 / AcFun 免登入；小紅書需登入後解析；嗶哩嗶哩登入後畫質更高，Pixiv 未登入只能解析部分公開作品、貼上瀏覽器 Cookie 後可解析全部作品</string>
-    <string name="vm_about_feature_preview_title">線上預覽與播放</string>
-    <string name="vm_about_feature_preview_desc">圖片 / 影片 / 音訊線上觀看（自動帶請求標頭），網盤裡的文字檔案也能開啟</string>
-    <string name="vm_about_feature_mux_title">音影片合軌</string>
-    <string name="vm_about_feature_mux_desc">嗶哩嗶哩高畫質是音影片分軌的，應用程式內部合軌，不需要額外安裝 ffmpeg</string>
-    <string name="vm_about_feature_download_title">高速分片下載</string>
-    <string name="vm_about_feature_download_desc">多執行緒並發 + 斷點續傳，充分利用頻寬</string>
-    <string name="vm_about_feature_cleanup_title">取鏈即刪</string>
-    <string name="vm_about_feature_cleanup_desc">轉存後立即清理，不留殘留</string>
-    <string name="vm_about_feature_credentials_title">憑證本地化</string>
-    <string name="vm_about_feature_credentials_desc">Cookie 加密入庫，僅存本機</string>
-    <string name="vm_about_features">功能特性</string>
-    <string name="vm_about_tech_stack">技術棧</string>
-    <string name="vm_about_disclaimer_title">免責聲明</string>
-    <string name="vm_about_disclaimer_body">本應用程式僅供個人學習與技術交流使用，請勿用於任何商業用途。下載內容版權歸原作者所有，請於下載後 24 小時內刪除。使用本應用程式產生的任何後果由使用者自行承擔。</string>
-    <string name="vm_about_preview_onboarding_title">重新預覽歡迎介面</string>
-    <string name="vm_about_preview_onboarding_desc">重新展示首次啟動引導頁</string>
-    <string name="vm_about_open_source_repo">開源倉庫</string>
 
     <!-- 支持開發 -->
-    <string name="vm_support_title">支持開發</string>
-    <string name="vm_support_tagline">你的支持，是持續維護與更新的動力</string>
-    <string name="vm_support_free_notice">雲析完全免費開源，所有功能無需捐贈即可正常使用。如果你覺得它幫到了你，願意的話可以掃碼表達一下心意，你的支持會成為持續維護與更新的動力～</string>
-    <string name="vm_support_thanks">感謝每一位支持者 ❤</string>
-    <string name="vm_support_no_storage_permission">未授予儲存權限，無法儲存到相簿</string>
-    <string name="vm_support_saved_to_gallery">已儲存到相簿（Pictures/YunX）</string>
-    <string name="vm_support_save_failed">儲存失敗</string>
-    <string name="vm_support_saved">已儲存到相簿</string>
-    <string name="vm_support_save_qr_of">儲存 %1$s 的 QR 碼</string>
-    <string name="vm_support_saved_hint">✓ QR 碼已儲存到 相簿/Pictures/YunX</string>
-    <string name="vm_support_role_author">作者 CYQawa</string>
-    <string name="vm_support_role_collaborator">協作者 tidain</string>
-    <string name="vm_support_qr_hint">將 QR 碼儲存到相簿後，開啟微信「掃一掃」即可捐贈</string>
-    <string name="vm_support_next_card">（下一張）</string>
-    <string name="vm_support_swipe_hint">左右滑動切換</string>
-    <string name="vm_support_wechat_donate">微信掃碼捐贈</string>
-    <string name="vm_support_qr_content_desc">%1$s 的微信捐贈碼%2$s</string>
 
     <!-- 主介面 -->
     <string name="vm_main_checking_update">正在檢查更新…</string>
