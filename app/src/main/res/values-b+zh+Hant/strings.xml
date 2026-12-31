@@ -179,4 +179,16 @@
     <string name="snack_proxy_enabled">代理已啟用：%1$s</string>
     <string name="snack_proxy_host_required">請填寫代理主機位址</string>
     <string name="snack_proxy_port_invalid">代理連接埠需為 1-65535 之間的數字</string>
+    <string name="section_log">日誌</string>
+    <string name="settings_run_log">運行日誌</string>
+    <string name="settings_run_log_desc">查看崩潰記錄與應用運行日誌</string>
+    <string name="log_page_empty">暫無日誌</string>
+    <string name="log_dir_unavailable">日誌目錄不可用</string>
+    <string name="log_action_refresh">重新整理</string>
+    <string name="log_action_copy">複製</string>
+    <string name="log_action_clear">清空</string>
+    <string name="log_clear_title">清空日誌</string>
+    <string name="log_clear_message">清空後將無法復原，確定繼續嗎？</string>
+    <string name="snack_log_copied">日誌已複製</string>
+    <string name="snack_log_cleared">日誌已清空</string>
 </resources>

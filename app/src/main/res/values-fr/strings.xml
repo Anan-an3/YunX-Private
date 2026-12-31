@@ -179,4 +179,16 @@
     <string name="snack_proxy_enabled">Proxy activé : %1$s</string>
     <string name="snack_proxy_host_required">Saisissez l\'adresse de l\'hôte proxy</string>
     <string name="snack_proxy_port_invalid">Le port du proxy doit être un nombre entre 1 et 65535</string>
+    <string name="section_log">Journaux</string>
+    <string name="settings_run_log">Journal d'exécution</string>
+    <string name="settings_run_log_desc">Voir les rapports de plantage et le journal de l'application</string>
+    <string name="log_page_empty">Aucun journal</string>
+    <string name="log_dir_unavailable">Dossier de journal indisponible</string>
+    <string name="log_action_refresh">Actualiser</string>
+    <string name="log_action_copy">Copier</string>
+    <string name="log_action_clear">Effacer</string>
+    <string name="log_clear_title">Effacer le journal</string>
+    <string name="log_clear_message">Cette action est irréversible. Continuer ?</string>
+    <string name="snack_log_copied">Journal copié</string>
+    <string name="snack_log_cleared">Journal effacé</string>
 </resources>

@@ -178,4 +178,16 @@
     <string name="snack_proxy_enabled">Proxy enabled: %1$s</string>
     <string name="snack_proxy_host_required">Enter the proxy host address</string>
     <string name="snack_proxy_port_invalid">The proxy port must be a number between 1 and 65535</string>
+    <string name="section_log">Logs</string>
+    <string name="settings_run_log">Runtime log</string>
+    <string name="settings_run_log_desc">View crash reports and app runtime log</string>
+    <string name="log_page_empty">No log yet</string>
+    <string name="log_dir_unavailable">Log directory unavailable</string>
+    <string name="log_action_refresh">Refresh</string>
+    <string name="log_action_copy">Copy</string>
+    <string name="log_action_clear">Clear</string>
+    <string name="log_clear_title">Clear log</string>
+    <string name="log_clear_message">This cannot be undone. Continue?</string>
+    <string name="snack_log_copied">Log copied</string>
+    <string name="snack_log_cleared">Log cleared</string>
 </resources>

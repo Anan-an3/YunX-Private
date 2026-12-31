@@ -182,6 +182,8 @@ fun SettingsScreen(
     onDownloadThreadsClick: () -> Unit,
     /** 打开「网络与更新」页（预发布版 / GitHub 下载镜像 / 网络代理） */
     onNetworkUpdateClick: () -> Unit = {},
+    /** 打开「运行日志」页（崩溃记录与应用运行日志） */
+    onLogClick: () -> Unit = {},
     backupManager: AuthBackupManager,
     modifier: Modifier = Modifier
 ) {
@@ -456,6 +458,17 @@ fun SettingsScreen(
             title = stringResource(R.string.settings_network_update),
             description = stringResource(R.string.settings_network_update_desc),
             onClick = onNetworkUpdateClick
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        SectionLabel(stringResource(R.string.section_log))
+        SettingsItem(
+            icon = Icons.Outlined.Article,
+            shape = listGroupShape(ListGroupPos.SINGLE),
+            title = stringResource(R.string.settings_run_log),
+            description = stringResource(R.string.settings_run_log_desc),
+            onClick = onLogClick
         )
 
     }

@@ -178,4 +178,16 @@
     <string name="snack_proxy_enabled">プロキシを有効にしました：%1$s</string>
     <string name="snack_proxy_host_required">プロキシのホストアドレスを入力してください</string>
     <string name="snack_proxy_port_invalid">プロキシポートは 1〜65535 の数値で入力してください</string>
+    <string name="section_log">ログ</string>
+    <string name="settings_run_log">実行ログ</string>
+    <string name="settings_run_log_desc">クラッシュ記録とアプリの実行ログを表示</string>
+    <string name="log_page_empty">ログはまだありません</string>
+    <string name="log_dir_unavailable">ログフォルダを利用できません</string>
+    <string name="log_action_refresh">更新</string>
+    <string name="log_action_copy">コピー</string>
+    <string name="log_action_clear">消去</string>
+    <string name="log_clear_title">ログを消去</string>
+    <string name="log_clear_message">消去すると復元できません。続けますか？</string>
+    <string name="snack_log_copied">ログをコピーしました</string>
+    <string name="snack_log_cleared">ログを消去しました</string>
 </resources>

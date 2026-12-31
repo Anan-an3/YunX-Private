@@ -45,6 +45,11 @@ class CrashHandler(private val context: Context) : Thread.UncaughtExceptionHandl
     override fun uncaughtException(thread: Thread, throwable: Throwable) {
         val log = buildCrashLog(thread, throwable)
         saveCrashLog(log)
+        // 同步记进运行日志（设置 → 运行日志能一起看到），脱敏在 AppLog 内做
+        runCatching {
+            com.yunx.app.util.AppLog.ensureDir(context)
+            com.yunx.app.util.AppLog.error("未捕获异常", throwable)
+        }
 
         // 崩溃可能发生在主线程（主线程已终止），因此崩溃界面必须跑在独立进程
         val intent = Intent(context, CrashActivity::class.java).apply {

@@ -168,6 +168,7 @@ import com.yunx.app.ui.screens.DownloadEngineScreen
 import com.yunx.app.ui.screens.DownloadSettingsScreen
 import com.yunx.app.ui.screens.HistoryScreen
 import com.yunx.app.ui.screens.LinkOpenScreen
+import com.yunx.app.ui.screens.LogScreen
 import com.yunx.app.ui.screens.MultiAccountDownloadScreen
 import com.yunx.app.ui.screens.NetworkUpdateScreen
 import com.yunx.app.ui.screens.DownloadThreadsScreen
@@ -242,6 +243,9 @@ internal const val OVERLAY_KEY_DOWNLOAD_THREADS = "overlay-download-threads"
 /** 网络与更新页（预发布版 / GitHub 下载镜像 / 网络代理）：从设置页那一行进入 */
 internal const val OVERLAY_KEY_NETWORK_UPDATE = "overlay-network-update"
 
+/** 运行日志页：从设置页那一行进入 */
+internal const val OVERLAY_KEY_LOG = "overlay-log"
+
 /**
  * 主页框架：
  * - 顶部可折叠标题（MediumFlexibleTopAppBar，Expressive 柔性顶栏），切换 Tab 时标题文字随 Tab 变化，折叠状态不受影响；
@@ -307,6 +311,7 @@ fun MainScreen(
     var showDownloadSettings by rememberSaveable { mutableStateOf(false) }
     var showDownloadThreads by rememberSaveable { mutableStateOf(false) }
     var showNetworkUpdate by rememberSaveable { mutableStateOf(false) }
+    var showLog by rememberSaveable { mutableStateOf(false) }
     var showBookmarks by rememberSaveable { mutableStateOf(false) }
     var showHistory by rememberSaveable { mutableStateOf(false) }
     var showGopeed by rememberSaveable { mutableStateOf(false) }
@@ -995,6 +1000,7 @@ fun MainScreen(
         showDownloadSettings -> OVERLAY_KEY_DOWNLOAD_SETTINGS
         showDownloadThreads -> OVERLAY_KEY_DOWNLOAD_THREADS
         showNetworkUpdate -> OVERLAY_KEY_NETWORK_UPDATE
+        showLog -> OVERLAY_KEY_LOG
         showHistory -> OVERLAY_KEY_HISTORY
         showBookmarks -> OVERLAY_KEY_BOOKMARKS
         showGopeed -> OVERLAY_KEY_GOPEED
@@ -1330,6 +1336,7 @@ fun MainScreen(
                                     onDownloadSettingsClick = { showDownloadSettings = true },
                                     onDownloadThreadsClick = { showDownloadThreads = true },
                                     onNetworkUpdateClick = { showNetworkUpdate = true },
+                                    onLogClick = { showLog = true },
                                     backupManager = backupManager,
                                 )
                             }
@@ -1439,6 +1446,7 @@ fun MainScreen(
                             OVERLAY_KEY_NETWORK_UPDATE -> NetworkUpdateScreen(
                                 onBack = { showNetworkUpdate = false }
                             )
+                            OVERLAY_KEY_LOG -> LogScreen(onBack = { showLog = false })
                             OVERLAY_KEY_GOPEED -> DownloadEngineScreen(onBack = { showGopeed = false })
                             OVERLAY_KEY_HISTORY -> HistoryScreen(
                                 viewModel = historyViewModel,

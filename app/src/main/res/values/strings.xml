@@ -213,4 +213,16 @@
     <string name="snack_proxy_enabled">代理已启用：%1$s</string>
     <string name="snack_proxy_host_required">请填写代理主机地址</string>
     <string name="snack_proxy_port_invalid">代理端口需为 1-65535 之间的数字</string>
+    <string name="section_log">日志</string>
+    <string name="settings_run_log">运行日志</string>
+    <string name="settings_run_log_desc">查看崩溃记录与应用运行日志</string>
+    <string name="log_page_empty">暂无日志</string>
+    <string name="log_dir_unavailable">日志目录不可用</string>
+    <string name="log_action_refresh">刷新</string>
+    <string name="log_action_copy">复制</string>
+    <string name="log_action_clear">清空</string>
+    <string name="log_clear_title">清空日志</string>
+    <string name="log_clear_message">清空后将无法恢复，确定继续吗？</string>
+    <string name="snack_log_copied">日志已复制</string>
+    <string name="snack_log_cleared">日志已清空</string>
 </resources>
