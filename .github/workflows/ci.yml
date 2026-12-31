@@ -21,8 +21,13 @@ concurrency:
   group: android-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   build:
+    outputs:
+      apk_id: ${{ steps.apk.outputs.artifact-id }}
     runs-on: ubuntu-latest
     # CI访问阿里云镜像会 502：跳过国内镜像，直接走 Google/Maven Central 官方源
     env:
@@ -58,8 +63,41 @@ jobs:
         run: ./gradlew testDebugUnitTest --no-daemon
 
       - name: Upload debug APK
+        id: apk
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+  publish:
+    needs: build
+    if: >-
+      github.event.repository.private == true &&
+      github.ref == 'refs/heads/master' &&
+      github.event_name != 'pull_request' &&
+      needs.build.outputs.apk_id != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.build.outputs.apk_id }}
+          merge-multiple: true
+          path: apk
+      - name: Publish debug APK to private Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO" --jq '.private')" = true
+          tag="debug-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          file="YunX-debug-${GITHUB_SHA:0:8}.apk"
+          test -s apk/app-debug.apk
+          mv apk/app-debug.apk "$file"
+          gh release create "$tag" "$file" --target "$GITHUB_SHA" \
+            --title "YunX debug #$GITHUB_RUN_NUMBER · ${GITHUB_SHA:0:8}" \
+            --notes "Debug 测试包 · $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"

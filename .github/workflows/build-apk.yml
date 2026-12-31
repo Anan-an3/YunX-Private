@@ -1,6 +1,5 @@
 # Nightly 测试包构建：每天北京时间 0 点（UTC 16:00）定时跑一次，另支持手动触发。
-# 按作者要求（PR #113）：不打 tag、不发 GitHub Release，产物仅上传为 Actions Artifacts，
-# 供每日最新 master 的尝鲜测试，不污染正式版本号与更新检测。
+# 私有仓库将签名包同时发布到 Releases。
 # 签名：Release 包用仓库 Secrets 里的正式证书签名（KEYSTORE_BASE64 / KEYSTORE_PASSWORD /
 # KEY_ALIAS / KEY_PASSWORD），与正式版同签名 ⇒ 测试包可直接覆盖安装升级；
 # 本地构建没有这些变量，app/build.gradle.kts 会把 release 变体置为未签名（app-release-unsigned.apk）。
@@ -13,13 +12,15 @@ on:
   # 支持在 Actions 页手动触发
   workflow_dispatch:
 
-# 只上传 Artifacts，不写 Release/tag：读权限即可（最小权限原则）
+# 仅发布任务需要写权限。
 permissions:
   contents: read
   actions: read
 
 jobs:
   build:
+    outputs:
+      apk_id: ${{ steps.apk.outputs.artifact-id }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -128,7 +129,7 @@ jobs:
           APKSIGNER=$(ls "$SDK_ROOT"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
           "$APKSIGNER" verify --print-certs "$APK" | head -6
 
-      # 产物只上传为 Actions Artifacts，命名按作者要求：YunX-nightly-<日期>-<短SHA>。
+      # 产物上传为 Actions Artifacts，命名按作者要求：YunX-nightly-<日期>-<短SHA>。
       # 日期/短SHA 先在 shell 里算出来写进 GITHUB_ENV，再在 upload-artifact 的 name 里引用
       # （name 字段不做 shell 展开，直接写 $() 在 Actions 里不会生效）。
       - name: Resolve artifact name (date-shortSHA)
@@ -138,8 +139,41 @@ jobs:
 
       - name: Upload APK as artifact
         if: env.SKIP_BUILD != '1'
+        id: apk
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.ARTIFACT_NAME }}
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+  publish:
+    needs: build
+    if: >-
+      github.event.repository.private == true &&
+      github.ref == 'refs/heads/master' &&
+      github.event_name != 'pull_request' &&
+      needs.build.outputs.apk_id != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.build.outputs.apk_id }}
+          merge-multiple: true
+          path: apk
+      - name: Publish nightly APK to private Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO" --jq '.private')" = true
+          tag="nightly-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          file="YunX-nightly-${GITHUB_SHA:0:8}.apk"
+          test -s apk/app-release.apk
+          mv apk/app-release.apk "$file"
+          gh release create "$tag" "$file" --target "$GITHUB_SHA" \
+            --title "YunX nightly #$GITHUB_RUN_NUMBER · ${GITHUB_SHA:0:8}" \
+            --notes "Nightly 签名包 · $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
