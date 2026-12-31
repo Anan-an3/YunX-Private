@@ -119,14 +119,17 @@ jobs:
           STORE_PASS: ${{ secrets.YUNX_SIGNING_PASSWORD }}
         run: |
           set -euo pipefail
-          sdk=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          sdk="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ ! -x "$sdk/apksigner" ]]; then sdkmanager "build-tools;35.0.0"; fi
           for type in debug release; do
             key="$RUNNER_TEMP/stores/$type.p12"
             out="YunX-${type^}-${GITHUB_SHA:0:8}.apk"
             "$sdk/apksigner" sign --ks "$key" --ks-key-alias "yunx-$type" --ks-pass env:STORE_PASS --key-pass env:STORE_PASS --out "$out" "unsigned/$type.apk"
-            expected=$(keytool -exportcert -keystore "$key" -alias "yunx-$type" -storepass:env STORE_PASS | sha256sum | cut -d' ' -f1)
-            "$sdk/apksigner" verify --print-certs "$out" > "$RUNNER_TEMP/cert.txt"
-            grep -Fx "Signer #1 certificate SHA-256 digest: $expected" "$RUNNER_TEMP/cert.txt"
+            keytool -exportcert -keystore "$key" -alias "yunx-$type" -storepass:env STORE_PASS > "$RUNNER_TEMP/expected.der"
+            "$sdk/apksigner" verify --verbose --print-certs-pem "$out" > "$RUNNER_TEMP/cert.txt"
+            openssl x509 -in "$RUNNER_TEMP/cert.txt" -outform DER -out "$RUNNER_TEMP/actual.der"
+            cmp "$RUNNER_TEMP/expected.der" "$RUNNER_TEMP/actual.der"
+            echo "Verified $type certificate"
             "$sdk/aapt" dump badging "$out" > "$RUNNER_TEMP/package.txt"
             if [[ "$type" == debug ]]; then
               grep -F "package: name='com.yunx.app.debug'" "$RUNNER_TEMP/package.txt"
