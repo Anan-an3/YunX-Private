@@ -176,6 +176,9 @@ fun DownloadEngineScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     }
     val downloadDir = remember(allFilesReady, legacyStorageReady) { GopeedEngine.resolveDownloadDir(context) }
 
+    val ariaAvailable = remember { com.yunx.app.data.download.Aria2Engine.available(context) }
+    val builtin = engineChoice == SettingsRepository.ENGINE_BUILTIN
+    val aria = engineChoice == SettingsRepository.ENGINE_ARIA2
     val engineOn = engineChoice == SettingsRepository.ENGINE_GOPEED
     val installed = soBytes > 0L
     val running = engineState == GopeedEngine.State.RUNNING
@@ -245,7 +248,7 @@ fun DownloadEngineScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             // （页面顶部就是这么写的）。它们跑完后引擎会空转着，直到进程结束或用户点「重启引擎」。
             // 这也是 UI 里不再有「启动/停止引擎」的原因：唯一还需要停一下的地方是「删除内核」
             // （uninstall 不允许在运行中删），那里自己会把引擎停掉。
-            notice = AppStrings.get(R.string.dl_engine_notice_switched_builtin)
+            notice = if (value == SettingsRepository.ENGINE_ARIA2) "已切换到 Aria2" else AppStrings.get(R.string.dl_engine_notice_switched_builtin)
         }
     }
 
@@ -369,7 +372,7 @@ fun DownloadEngineScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                                 icon = Icons.Outlined.Download,
                                 title = stringResource(R.string.dl_engine_builtin),
                                 badge = null,
-                                highlighted = !engineOn
+                                highlighted = builtin
                             )
                             Text(
                                 stringResource(R.string.dl_engine_builtin_desc),
@@ -377,10 +380,10 @@ fun DownloadEngineScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             EngineActionButton(
-                                selected = !engineOn,
+                                selected = builtin,
                                 icon = Icons.Outlined.SwapHoriz,
-                                label = if (engineOn) stringResource(R.string.dl_engine_switch_here) else stringResource(R.string.dl_engine_in_use),
-                                enabled = engineOn,
+                                label = if (!builtin) stringResource(R.string.dl_engine_switch_here) else stringResource(R.string.dl_engine_in_use),
+                                enabled = !builtin,
                                 onClick = { chooseEngine(SettingsRepository.ENGINE_BUILTIN) }
                             )
                         }
@@ -393,7 +396,35 @@ fun DownloadEngineScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                                 .background(MaterialTheme.colorScheme.outlineVariant)
                         )
 
-                        // ---------- 第 2 段：Gopeed 引擎 ----------
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            EngineSectionHeader(Icons.Outlined.Download, "Aria2", "ARM64", highlighted = aria)
+                            Text(
+                                if (ariaAvailable) "HTTP / HTTPS 直链支持多连接、暂停和续传。需要登录凭据、全局限速、多源或合轨等任务及传输失败时使用原生引擎。"
+                                else "此安装包或设备未提供 ARM64 内核。",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            if (aria && ariaAvailable) {
+                                AriaChoice("连接数", settings.ariaConnections, listOf(1, 2, 4, 8, 16),
+                                    { it.toString() }, { settings.ariaConnections = it })
+                                AriaChoice("单任务限速", settings.ariaLimitKiB,
+                                    listOf(0, 256, 512, 1024, 2048, 5120, 10240),
+                                    { if (it == 0) "不限速" else "$it KiB/s" }, { settings.ariaLimitKiB = it })
+                            }
+                            EngineActionButton(
+                                selected = aria, icon = Icons.Outlined.SwapHoriz,
+                                label = stringResource(if (aria) R.string.dl_engine_in_use else R.string.dl_engine_switch_here),
+                                enabled = ariaAvailable && !aria && !busy,
+                                onClick = { chooseEngine(SettingsRepository.ENGINE_ARIA2) }
+                            )
+                        }
+                        Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(1.dp)
+                            .background(MaterialTheme.colorScheme.outlineVariant))
+
+                        // Gopeed
                         Column(
                             modifier = Modifier.fillMaxWidth().padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -1159,3 +1190,21 @@ private fun gopeedStateLabel(state: GopeedEngine.State): String = when (state) {
 private fun gopeedNeedsRestart(message: String): Boolean =
     message.contains("libgojni.so") || message.contains("NoClassDefFoundError") ||
         message.contains("Libgopeed") || message.contains("go.Seq")
+
+@Composable
+private fun AriaChoice(title: String, initial: Int, options: List<Int>, label: (Int) -> String, save: (Int) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    var current by remember(initial) { mutableStateOf(initial) }
+    Box {
+        OutlinedButton(onClick = { expanded = true }) { Text("$title · ${label(current)} ▾") }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            options.forEach { value ->
+                DropdownMenuItem(text = { Text(label(value)) }, onClick = {
+                    save(value)
+                    current = value
+                    expanded = false
+                })
+            }
+        }
+    }
+}

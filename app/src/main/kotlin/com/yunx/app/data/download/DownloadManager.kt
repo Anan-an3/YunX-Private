@@ -775,6 +775,7 @@ class DownloadManager(
         onComplete: suspend () -> Unit = {}
     ): Long {
         // 磁力链接只能交给 Gopeed 引擎（见 magnetBlockReason）；平台标识同时落库，便于事后区分
+        val chosenEngine = settings.downloadEngine
         val isMagnet = MagnetLink.isMagnet(url)
         val taskPlatform = if (isMagnet) DownloadPlatform.MAGNET else platform
         // 文件名兜底：空白时从 URL 推导，避免保存时变成时间戳。
@@ -851,7 +852,7 @@ class DownloadManager(
             return id
         }
         if (shouldUseEngine(
-                taskPlatform,
+                taskPlatform, chosenEngine,
                 needMerge = mergeAudioUrl.isNotBlank() ||
                     motionUrl.isNotBlank() ||
                     audioOnly ||
@@ -862,6 +863,16 @@ class DownloadManager(
             // 任务登记、下载页展示、完成清理回调都与内置下载器完全一致，只有「执行」交给 Gopeed 引擎
             startViaEngine(id, url, safeName, headers, taskPlatform)
         } else {
+            // 入队时记录所选引擎，清理缓存后可由原生下载器接管。
+            if (chosenEngine == SettingsRepository.ENGINE_ARIA2 && !isMagnet &&
+                !audioOnly && mergeAudioUrl.isBlank() && motionUrl.isBlank() &&
+                altSources.isEmpty() && !BaiduP2pSpec.isP2p(url) &&
+                fallbackUrl.isBlank() && Aria2Engine.available(context)
+            ) {
+                withContext(Dispatchers.IO) {
+                    runCatching { File(chunkDirOf(id).apply { mkdirs() }, "aria.task").createNewFile() }
+                }
+            }
             start(id, headers)
         }
         return id
@@ -871,11 +882,11 @@ class DownloadManager(
      * 是否把任务交给 Gopeed 引擎：设置里选了引擎 + 引擎已导入；GitHub 走镜像回退（引擎不支持），
      * **需要本地后处理的任务**（DASH 合轨、动图合成、抽取音轨 —— 引擎都没有这些能力）也始终用内置下载器。
      */
-    private fun shouldUseEngine(platform: String, needMerge: Boolean = false): Boolean =
+    private fun shouldUseEngine(platform: String, chosenEngine: String, needMerge: Boolean = false): Boolean =
         shouldUseEngineForTask(
             platform = platform,
             needMerge = needMerge,
-            engine = settings.downloadEngine,
+            engine = chosenEngine,
             engineInstalled = GopeedEngine.isInstalled(context),
             baiduDownloadMode = settings.baiduDownloadMode
         )
@@ -1672,6 +1683,43 @@ class DownloadManager(
         if (!isTaskActive()) return
 
         val threadCount = threadProvider(task.platform).coerceAtLeast(1)
+        val ariaDir = chunkDirOf(id)
+        val marker = File(ariaDir, "aria.task")
+        if (marker.exists()) {
+            // 敏感请求头及全局限速继续使用原生下载器。
+            val input = Aria2Engine.input(task.url, headers)
+            val last = AtomicLong(0)
+            val file = if (input == null || speedLimitProvider() > 0L) null else try {
+                Aria2Engine.fetch(context, ariaDir, input, total, settings.ariaConnections,
+                    settings.ariaLimitKiB * 1024L) { bytes, stats ->
+                    if (isTaskActive()) {
+                        _stats.update { it + (id to stats) }
+                        persistProgressIfDue(id, bytes, total, false, last)
+                        notifyProgress(id, task.fileName, bytes, total)
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: java.io.IOException) {
+                null
+            } catch (_: SecurityException) {
+                null
+            } catch (_: java.security.GeneralSecurityException) {
+                null
+            } catch (_: IllegalStateException) {
+                null
+            }
+            if (!isTaskActive()) return
+            if (file != null) {
+                finishDownload(id, ariaDir, listOf(file), task.fileName, total)
+                return
+            }
+            DownloadDebugLog.record(id, "Aria2", "任务不兼容或传输失败，改用内置引擎")
+            marker.delete()
+            File(ariaDir, "aria.bin").delete()
+            File(ariaDir, "aria.bin.aria2").delete()
+            dao.updateProgress(id, DownloadTaskEntity.STATUS_DOWNLOADING, 0, total)
+        }
         val chunkCount = chunkCountFor(total, threadCount)
         val chunkSize = ceil(total.toDouble() / chunkCount).toLong()
         val chunkDir = chunkDirOf(id).apply { mkdirs() }

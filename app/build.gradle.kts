@@ -44,6 +44,11 @@ val releaseSigningReady: Boolean = releaseKeystorePath != null &&
 android {
     namespace = "com.yunx.app"
     compileSdk = 36
+    // 让安装器将 aria2c 解压到只读的原生库目录，便于作为独立进程运行。
+    packaging.jniLibs.useLegacyPackaging = true
+    packaging.jniLibs.keepDebugSymbols += "**/libaria2c.so"
+    sourceSets.getByName("main").jniLibs.srcDir("build/aria2/jniLibs")
+    sourceSets.getByName("main").assets.srcDir("build/aria2/assets")
 
     defaultConfig {
         applicationId = "com.yunx.app"

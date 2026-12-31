@@ -316,7 +316,7 @@ fun SettingsScreen(
             icon = Icons.Outlined.SwapHoriz,
             shape = listGroupShape(ListGroupPos.FIRST),
             title = stringResource(R.string.settings_download_engine),
-            description = stringResource(
+            description = if (engineChoice == SettingsRepository.ENGINE_ARIA2) "Aria2" else stringResource(
                 if (engineOn) R.string.settings_download_engine_desc_gopeed
                 else R.string.settings_download_engine_desc_builtin
             ),

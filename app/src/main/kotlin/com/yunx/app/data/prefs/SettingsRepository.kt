@@ -64,6 +64,14 @@ class SettingsRepository(context: Context) {
         prefs.edit().remove(prefsKey(platform)).apply()
     }
 
+    var ariaConnections: Int
+        get() = prefs.getInt("aria_connections", 8).coerceIn(1, 16)
+        set(value) = prefs.edit().putInt("aria_connections", value.coerceIn(1, 16)).apply()
+
+    var ariaLimitKiB: Int
+        get() = prefs.getInt("aria_limit_kib", 0).coerceAtLeast(0)
+        set(value) = prefs.edit().putInt("aria_limit_kib", value.coerceAtLeast(0)).apply()
+
     private fun prefsKey(platform: String): String =
         if (platform.isBlank() || platform == DownloadPlatform.GENERIC) "download_threads"
         else "download_threads_$platform"
@@ -138,7 +146,7 @@ class SettingsRepository(context: Context) {
      */
     var downloadEngine: String
         get() = prefs.getString("download_engine", ENGINE_BUILTIN)?.takeIf {
-            it == ENGINE_BUILTIN || it == ENGINE_GOPEED
+            it == ENGINE_BUILTIN || it == ENGINE_GOPEED || it == ENGINE_ARIA2
         } ?: ENGINE_BUILTIN
         set(value) {
             prefs.edit().putString("download_engine", value).apply()
@@ -447,6 +455,7 @@ class SettingsRepository(context: Context) {
         const val ENGINE_BUILTIN = "builtin"
 
         /** 下载引擎标识：内置 Gopeed 引擎（gomobile 核心，需用户导入 AAR） */
+        const val ENGINE_ARIA2 = "aria2"
         const val ENGINE_GOPEED = "gopeed"
 
         /** 百度 CDN 直链模式（settings 值与 [com.yunx.app.data.network.BaiduConstants] 对齐）。 */
