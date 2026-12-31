@@ -189,5 +189,7 @@
     <string name="log_clear_title">Clear log</string>
     <string name="log_clear_message">This cannot be undone. Continue?</string>
     <string name="snack_log_copied">Log copied</string>
+    <string name="snack_log_copied_truncated">Log too long, only the last part was copied</string>
+    <string name="snack_log_copy_failed">Failed to copy log</string>
     <string name="snack_log_cleared">Log cleared</string>
 </resources>

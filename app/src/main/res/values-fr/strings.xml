@@ -190,5 +190,7 @@
     <string name="log_clear_title">Effacer le journal</string>
     <string name="log_clear_message">Cette action est irréversible. Continuer ?</string>
     <string name="snack_log_copied">Journal copié</string>
+    <string name="snack_log_copied_truncated">Journal trop long, seule la fin a été copiée</string>
+    <string name="snack_log_copy_failed">Échec de la copie du journal</string>
     <string name="snack_log_cleared">Journal effacé</string>
 </resources>

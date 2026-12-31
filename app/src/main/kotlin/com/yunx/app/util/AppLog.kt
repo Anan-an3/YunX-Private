@@ -44,6 +44,12 @@ import kotlinx.coroutines.flow.asStateFlow
 object AppLog {
 
     private const val MAX_BYTES = 1024 * 1024
+
+    /** readAll 展示封顶：最多拼这么多字符，避免崩溃报告堆积时打开日志页卡顿/OOM */
+    private const val READ_MAX_CHARS = 1024 * 1024
+
+    /** readAll 最多带最近几个崩溃报告文件 */
+    private const val READ_MAX_CRASH_FILES = 5
     private const val FILE_NAME = "yunx.log"
     private const val DIR_NAME = "logs"
     private const val CRASH_DIR_NAME = "crash"
@@ -164,35 +170,97 @@ object AppLog {
      */
     fun readAll(): String? {
         val target = dir ?: return null
-        val files = mutableListOf<File>()
-        target.listFiles()?.filterTo(files) { it.isFile && it.name.endsWith(".log") }
-        crashDir?.listFiles()?.filterTo(files) { it.isFile && it.name.endsWith(".txt") }
+        val logFiles = target.listFiles()
+            ?.filter { it.isFile && it.name.endsWith(".log") }
+            .orEmpty()
+        // 崩溃报告只带最近几个（按修改时间），旧的留给清空时一并删，避免无限堆积全量加载
+        val crashFiles = crashDir?.listFiles()
+            ?.filter { it.isFile && it.name.endsWith(".txt") }
+            ?.sortedByDescending { it.lastModified() }
+            ?.take(READ_MAX_CRASH_FILES)
+            .orEmpty()
+        val files = (logFiles + crashFiles).sortedByDescending { it.name }
         if (files.isEmpty()) return ""
-        files.sortByDescending { it.name }
         val sb = StringBuilder()
-        files.forEach { file ->
+        var truncated = false
+        for (file in files) {
+            if (sb.length >= READ_MAX_CHARS) {
+                truncated = true
+                break
+            }
             runCatching {
                 sb.append("===== ").append(file.name).append(" =====\n")
-                sb.append(LogRedactor.line(file.readText(Charsets.UTF_8)))
+                // 单文件也封顶：只读尾部，避免某个超大文件整份进内存
+                val content = readTail(file, READ_MAX_CHARS)
+                if (content.length < file.length()) truncated = true
+                sb.append(LogRedactor.line(content))
                 if (!sb.endsWith("\n")) sb.append('\n')
             }
         }
+        if (sb.length > READ_MAX_CHARS) {
+            sb.setLength(READ_MAX_CHARS)
+            truncated = true
+        }
+        if (truncated) sb.append("\n……（日志过长，仅显示部分内容）\n")
         return sb.toString()
     }
 
-    /** 清空日志与崩溃报告，随后记一条「日志已清空」（对齐重构版 clear） */
-    fun clear() {
-        synchronized(lock) {
-            runCatching {
-                dir?.listFiles()?.forEach {
-                    if (it.isFile && it.name.endsWith(".log")) it.delete()
-                }
-                crashDir?.listFiles()?.forEach {
-                    if (it.isFile && it.name.endsWith(".txt")) it.delete()
-                }
+    /** 读文件尾部最多 maxChars 个字符（按字节粗切后解码，行首对齐避免半行） */
+    private fun readTail(file: File, maxChars: Int): String {
+        val length = file.length()
+        if (length <= maxChars) return file.readText(Charsets.UTF_8)
+        val bytes = ByteArray(maxChars)
+        file.inputStream().use { input ->
+            input.skip(length - maxChars)
+            var offset = 0
+            while (offset < maxChars) {
+                val read = input.read(bytes, offset, maxChars - offset)
+                if (read < 0) break
+                offset += read
             }
         }
-        info("日志已清空")
-        _revision.value++
+        val text = String(bytes, Charsets.UTF_8)
+        val firstNewline = text.indexOf('\n')
+        return if (firstNewline in 0 until text.length - 1) {
+            text.substring(firstNewline + 1)
+        } else {
+            text
+        }
+    }
+
+    /**
+     * 清空日志与崩溃报告，随后记一条「日志已清空」（对齐重构版 clear）。
+     * 删除动作排进写入队列执行：队列里先排队的旧写入先落盘再被删，
+     * 不会清空后旧日志又「复活」；「日志已清空」在删除之后同队列写入。
+     * 调用方（日志页）在 IO 线程调，这里等队列任务完成再返回，页面刷新能看到结果。
+     */
+    fun clear() {
+        val done = java.util.concurrent.CountDownLatch(1)
+        val queued = runCatching {
+            executor.execute {
+                synchronized(lock) {
+                    runCatching {
+                        dir?.listFiles()?.forEach {
+                            if (it.isFile && it.name.endsWith(".log")) it.delete()
+                        }
+                        crashDir?.listFiles()?.forEach {
+                            if (it.isFile && it.name.endsWith(".txt")) it.delete()
+                        }
+                        val file = logFile()
+                        if (file != null) {
+                            file.appendText(format("INFO", "日志已清空", null), Charsets.UTF_8)
+                        }
+                        _revision.value++
+                    }
+                }
+                done.countDown()
+            }
+        }.isSuccess
+        if (queued) {
+            // 最多等 3 秒，队列异常时不卡住页面
+            runCatching { done.await(3, java.util.concurrent.TimeUnit.SECONDS) }
+        } else {
+            _revision.value++
+        }
     }
 }

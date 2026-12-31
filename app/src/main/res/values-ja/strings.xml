@@ -189,5 +189,7 @@
     <string name="log_clear_title">ログを消去</string>
     <string name="log_clear_message">消去すると復元できません。続けますか？</string>
     <string name="snack_log_copied">ログをコピーしました</string>
+    <string name="snack_log_copied_truncated">ログが長すぎるため末尾のみコピーしました</string>
+    <string name="snack_log_copy_failed">ログのコピーに失敗しました</string>
     <string name="snack_log_cleared">ログを消去しました</string>
 </resources>

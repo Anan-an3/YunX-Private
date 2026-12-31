@@ -190,5 +190,7 @@
     <string name="log_clear_title">清空日誌</string>
     <string name="log_clear_message">清空後將無法復原，確定繼續嗎？</string>
     <string name="snack_log_copied">日誌已複製</string>
+    <string name="snack_log_copied_truncated">日誌過長，僅複製了最後部分</string>
+    <string name="snack_log_copy_failed">日誌複製失敗</string>
     <string name="snack_log_cleared">日誌已清空</string>
 </resources>

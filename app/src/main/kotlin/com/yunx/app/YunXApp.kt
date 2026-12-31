@@ -84,8 +84,12 @@ class YunXApp : Application() {
         scheduleDeepScan(this)
         // 多语言文案取值入口：必须先于任何 ViewModel / 数据层用到 AppStrings.get 的地方装配
         com.yunx.app.util.AppStrings.install(this)
-        // 运行日志（设置 → 运行日志）：常开落盘，失败不影响启动
-        com.yunx.app.util.AppLog.init(this)
+        // 运行日志（设置 → 运行日志）：常开落盘，失败不影响启动。
+        // 只在主进程装配：崩溃界面跑在 :crash 独立进程，那边 init 会重复记启动行，
+        // 且两进程同时写同一日志文件会互相覆盖丢行
+        if (isMainProcess()) {
+            com.yunx.app.util.AppLog.init(this)
+        }
         com.yunx.app.data.network.XunleiDeviceFingerprint.init(this)
         // 123 云盘的设备标识（loginuuid）：账号密码登录与所有业务请求都要带，必须跨启动保持稳定，
         // 否则服务端会把每次启动都当成新设备（登录更容易被要求过验证）
@@ -121,6 +125,20 @@ class YunXApp : Application() {
      * 内存压力回调：系统回收前先释放「可再生」的内存 —— 空闲 HTTP 连接及其 socket/Conscrypt 缓冲。
      * 分片下载的数据全部流式落盘、不在堆上缓存，所以这里只丢弃空闲连接，不会影响进行中的下载。
      */
+    /** 是否主进程（进程名等于包名）；取不到进程名时按主进程处理，不丢日志 */
+    private fun isMainProcess(): Boolean = runCatching {
+        val processName = if (android.os.Build.VERSION.SDK_INT >= 28) {
+            Application.getProcessName()
+        } else {
+            val manager = getSystemService(Context.ACTIVITY_SERVICE)
+                as? android.app.ActivityManager
+            manager?.runningAppProcesses
+                ?.firstOrNull { it.pid == android.os.Process.myPid() }
+                ?.processName
+        }
+        processName == null || processName == packageName
+    }.getOrDefault(true)
+
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {

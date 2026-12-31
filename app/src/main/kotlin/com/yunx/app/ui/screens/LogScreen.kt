@@ -122,15 +122,31 @@ fun LogScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     }
                     IconButton(
                         onClick = {
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE)
-                                as? ClipboardManager
-                            clipboard?.setPrimaryClip(
-                                ClipData.newPlainText(
-                                    AppStrings.get(R.string.settings_run_log),
-                                    text
+                            // 剪贴板 Binder 传输有约 1MB 上限，日志太长只复制尾部，
+                            // 且全程 runCatching，复制失败只提示不崩
+                            val maxCopyChars = 200 * 1024
+                            val truncated = text.length > maxCopyChars
+                            val toCopy = if (truncated) text.takeLast(maxCopyChars) else text
+                            val copied = runCatching {
+                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE)
+                                    as? ClipboardManager
+                                clipboard?.setPrimaryClip(
+                                    ClipData.newPlainText(
+                                        AppStrings.get(R.string.settings_run_log),
+                                        toCopy
+                                    )
+                                )
+                                clipboard != null
+                            }.getOrDefault(false)
+                            SnackbarController.show(
+                                AppStrings.get(
+                                    when {
+                                        !copied -> R.string.snack_log_copy_failed
+                                        truncated -> R.string.snack_log_copied_truncated
+                                        else -> R.string.snack_log_copied
+                                    }
                                 )
                             )
-                            SnackbarController.show(AppStrings.get(R.string.snack_log_copied))
                         },
                         enabled = !loading && text.isNotEmpty()
                     ) {
