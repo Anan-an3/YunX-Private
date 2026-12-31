@@ -165,7 +165,6 @@ fun ResolveScreen(
     incomingPwd: String? = null,
     /** [incomingLink] 被接手后回调（宿主清空，避免重组时重复解析） */
     onIncomingLinkConsumed: () -> Unit = {},
-    onDraftChanged: (String, Boolean) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val state = viewModel.uiState
@@ -185,7 +184,6 @@ fun ResolveScreen(
     var link by rememberSaveable { mutableStateOf("") }
     var pwd by rememberSaveable { mutableStateOf("") }
     var pwdEdited by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(link, pwd.isNotBlank()) { onDraftChanged(link, pwd.isNotBlank()) }
 
     // 深链接 / 外部分享进来：走统一解析入口（先试视频、再试 GitHub / 网盘），
     // 但**直接发起解析**——用户是明确点了链接/分享了链接，不该再让他手动点一次「解析」。

@@ -689,9 +689,13 @@ fun MainScreen(
     val videoParseRepository = remember {
         VideoParseRepository(VideoAccountRepository(db.videoAccountDao()), settings)
     }
-    val windows: ResolveWindows = viewModel()
-    val windowStates = rememberSaveableStateHolder()
-    var showWindows by rememberSaveable { mutableStateOf(false) }
+    var pendingLink by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingPwd by rememberSaveable { mutableStateOf<String?>(null) }
+    fun openLink(link: String, pwd: String?) {
+        pendingLink = link
+        pendingPwd = pwd
+        currentTab = MainTab.Resolve
+    }
     val resolveFactory = remember {
         ResolveViewModel.Factory(
             repository,
@@ -739,10 +743,10 @@ fun MainScreen(
             historyDao = db.historyDao()
         )
     }
-    val resolveViewModel = windows.model(windows.active, resolveFactory)
+    val resolveViewModel = viewModel<ResolveViewModel>(factory = resolveFactory)
     LaunchedEffect(incomingLink) {
         if (!incomingLink.isNullOrBlank()) {
-            windows.openLink(incomingLink, null, resolveFactory)
+            openLink(incomingLink, null)
             onIncomingLinkConsumed()
         }
     }
@@ -1087,9 +1091,6 @@ fun MainScreen(
                                     Text(stringResource(R.string.settings_check_update))
                                 }
                             }
-                            if (currentTab == MainTab.Resolve) {
-                                WindowCounter(windows.ids.size) { showWindows = true }
-                            }
                             // 解析页标题右上角：解析历史入口，与收藏图标同一组。
                             if (currentTab == MainTab.Resolve) {
                                 IconButton(
@@ -1161,30 +1162,26 @@ fun MainScreen(
                     ) { tab ->
                         saveableStateHolder.SaveableStateProvider(tab) {
                             when (tab) {
-                                MainTab.Resolve -> Column(Modifier.fillMaxSize()) {
-                                    windowStates.SaveableStateProvider(windows.active) {
-                                        val windowId = windows.active
-                                        val request = windows.pending[windowId]
-                                        ResolveScreen(
-                                            scrollBehavior,
-                                            resolveViewModel,
-                                            quarkCloudViewModel,
-                                            xunleiCloudViewModel,
-                                            baiduCloudViewModel,
-                                            c139CloudViewModel,
-                                            ucCloudViewModel,
-                                            pan123CloudViewModel,
-                                            pan115CloudViewModel,
-                                            guangyaCloudViewModel,
-                                            bookmarkViewModel = bookmarkViewModel,
-                                            onOpenBookmarks = { showBookmarks = true },
-                                            incomingLink = request?.first,
-                                            incomingPwd = request?.second,
-                                            onDraftChanged = { link, hasPassword -> windows.markDraft(windowId, link, hasPassword) },
-                                            onIncomingLinkConsumed = { windows.pending.remove(windowId) }
-                                        )
+                                MainTab.Resolve -> ResolveScreen(
+                                    scrollBehavior,
+                                    resolveViewModel,
+                                    quarkCloudViewModel,
+                                    xunleiCloudViewModel,
+                                    baiduCloudViewModel,
+                                    c139CloudViewModel,
+                                    ucCloudViewModel,
+                                    pan123CloudViewModel,
+                                    pan115CloudViewModel,
+                                    guangyaCloudViewModel,
+                                    bookmarkViewModel = bookmarkViewModel,
+                                    onOpenBookmarks = { showBookmarks = true },
+                                    incomingLink = pendingLink,
+                                    incomingPwd = pendingPwd,
+                                    onIncomingLinkConsumed = {
+                                        pendingLink = null
+                                        pendingPwd = null
                                     }
-                                }
+                                )
                                 MainTab.Drive -> DriveScreen(
                                     scrollBehavior = scrollBehavior,
                                     quarkAccount = quarkAccount,
@@ -1276,8 +1273,7 @@ fun MainScreen(
                                         scope.launch {
                                             val login = githubApi.getUserLogin()
                                             if (!login.isNullOrBlank()) {
-                                                windows.openLink("https://github.com/$login", "", resolveFactory)
-                                                currentTab = MainTab.Resolve
+                                                openLink("https://github.com/$login", "")
                                             } else {
                                                 // 取不到 login：Token 无效/已过期，或网络异常
                                                 SnackbarController.show(AppStrings.get(R.string.vm_main_github_account_failed))
@@ -1453,7 +1449,7 @@ fun MainScreen(
                                 bookmarkViewModel = bookmarkViewModel,
                                 onBack = { showHistory = false },
                                 onResolve = { item ->
-                                    windows.openLink(item.link, item.pwd, resolveFactory)
+                                    openLink(item.link, item.pwd)
                                     showHistory = false
                                     currentTab = MainTab.Resolve
                                 }
@@ -1463,8 +1459,7 @@ fun MainScreen(
                                 onBack = { showBookmarks = false },
                                 onResolve = { link, pwd ->
                                     showBookmarks = false
-                                    currentTab = MainTab.Resolve
-                                    windows.openLink(link, pwd, resolveFactory)
+                                    openLink(link, pwd)
                                 }
                             )
                             else -> Unit
@@ -1475,14 +1470,6 @@ fun MainScreen(
         }
     }
 
-    if (showWindows) {
-        ResolveOverview(
-            windows = windows,
-            factory = resolveFactory,
-            discard = { windowStates.removeState(it) },
-            onDismiss = { showWindows = false }
-        )
-    }
     latestRelease?.let { release ->
         if (showUpdateSheet) {
             UpdateSheet(
