@@ -16,6 +16,11 @@ on:
   pull_request:
     branches: [ "master" ]
 
+# 只保留同分支的最新打包。
+concurrency:
+  group: android-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest

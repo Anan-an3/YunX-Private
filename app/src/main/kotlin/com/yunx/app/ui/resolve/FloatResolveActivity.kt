@@ -155,24 +155,9 @@ import androidx.compose.ui.platform.LocalDensity
  */
 class FloatResolveActivity : ComponentActivity() {
 
-    // 窗口获焦与前台触发器：通知栏收起完毕、窗口真正取得焦点后触发剪贴板检测
-    private val focusTrigger = mutableStateOf(0)
-
     // 应用内语言：与 MainActivity/CrashActivity 同款，在 Context 建立前替换 Configuration
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(com.yunx.app.ui.theme.LocaleController.wrap(newBase))
-    }
-
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) {
-            focusTrigger.value++
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        focusTrigger.value++
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -210,7 +195,6 @@ class FloatResolveActivity : ComponentActivity() {
 
                 FloatResolveScreen(
                     viewModel = viewModel,
-                    focusTrigger = focusTrigger.value,
                     onClose = { finish() }
                 )
             }
@@ -221,7 +205,6 @@ class FloatResolveActivity : ComponentActivity() {
 @Composable
 fun FloatResolveScreen(
     viewModel: ResolveViewModel,
-    focusTrigger: Int,
     onClose: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -229,8 +212,6 @@ fun FloatResolveScreen(
 
     var link by remember { mutableStateOf("") }
     var pwd by remember { mutableStateOf("") }
-    var clipboardSuggestion by remember { mutableStateOf<String?>(null) }
-    var ignoredClipboard by remember { mutableStateOf<String?>(null) }
     // 文件行展开态上提到此作用域：转存往返（Detail→Save→Detail）不丢展开状态
     var expandedFileFid by remember { mutableStateOf<String?>(null) }
     // 转场位移 8dp 转 px（Density 捕获进 AnimatedContent 的 transitionSpec）
@@ -249,53 +230,6 @@ fun FloatResolveScreen(
             viewModel.saveTarget != null -> viewModel.dismissSave()
             uiState is ResolveUiState.Detail -> viewModel.navigateBack()
             else -> viewModel.backToInput()
-        }
-    }
-
-    // 剪贴板检测核心函数：前台有焦点时读取
-    val detectClipboard: () -> Unit = {
-        val enabled = SettingsRepository(context).clipboardSuggestEnabled
-        if (enabled && uiState is ResolveUiState.Idle) {
-            runCatching {
-                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                val text = cm?.primaryClip?.takeIf { it.itemCount > 0 }
-                    ?.getItemAt(0)?.coerceToText(context)?.toString()?.trim()
-                if (!text.isNullOrBlank() && text != link && text != ignoredClipboard) {
-                    // 统一走 TileIntentRouter 分流：仅解析类链接（网盘/视频/GitHub/口令）弹建议卡片
-                    if (TileIntentRouter.target(text) is TileTarget.Resolve) {
-                        clipboardSuggestion = text
-                    }
-                }
-            }
-        }
-    }
-
-    // 窗口获焦触发 + 延迟重试（应对 Android 10+ 控制中心收起动效延迟，确保获得 Window Focus 后能读到）
-    LaunchedEffect(focusTrigger) {
-        detectClipboard()
-        kotlinx.coroutines.delay(200)
-        detectClipboard()
-        kotlinx.coroutines.delay(500)
-        detectClipboard()
-    }
-
-    // 监听剪贴板变更与恢复前台事件
-    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
-        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        val clipListener = ClipboardManager.OnPrimaryClipChangedListener {
-            detectClipboard()
-        }
-        cm?.addPrimaryClipChangedListener(clipListener)
-        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                detectClipboard()
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            cm?.removePrimaryClipChangedListener(clipListener)
-            lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
 
@@ -361,17 +295,6 @@ fun FloatResolveScreen(
                                 }
                             },
                             errorMessage = (state as? ResolveUiState.Error)?.message,
-                            clipboardSuggestion = clipboardSuggestion,
-                            onPasteSuggestion = { suggestion, parsedPwd ->
-                                link = suggestion
-                                if (!parsedPwd.isNullOrBlank()) pwd = parsedPwd
-                                clipboardSuggestion = null
-                                viewModel.startVideoResolve(suggestion, parsedPwd)
-                            },
-                            onDismissSuggestion = {
-                                ignoredClipboard = clipboardSuggestion
-                                clipboardSuggestion = null
-                            },
                             onClose = onClose
                         )
                     }
@@ -446,9 +369,6 @@ private fun FloatInputContent(
     onPwdChange: (String) -> Unit,
     onStartResolve: () -> Unit,
     errorMessage: String?,
-    clipboardSuggestion: String?,
-    onPasteSuggestion: (text: String, pwd: String?) -> Unit,
-    onDismissSuggestion: () -> Unit,
     onClose: () -> Unit
 ) {
     Column(
@@ -482,47 +402,6 @@ private fun FloatInputContent(
                     imageVector = Icons.Filled.Close,
                     contentDescription = stringResource(R.string.action_cancel),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        // 图二：剪贴板检测到的分享链接提示卡片
-        AnimatedVisibility(
-            visible = clipboardSuggestion != null,
-            enter = fadeIn() + slideInVertically(),
-            exit = fadeOut() + slideOutVertically()
-        ) {
-            clipboardSuggestion?.let { suggestion ->
-                val shareParsed = ShareLinkParser.parse(suggestion)
-                val c139Parsed = C139KoulingParser.parse(suggestion)
-                val githubParsed = GitHubLinkParser.parse(suggestion)
-                val videoParsed = VideoLinkParser.parse(suggestion)
-                val isXunlei = com.yunx.app.data.network.XunleiKouling.looksLikeKouling(suggestion)
-
-                val platformName = when {
-                    videoParsed != null -> videoParsed.platform.displayName
-                    githubParsed != null -> "GitHub"
-                    shareParsed != null -> shareParsed.platform.displayName
-                    c139Parsed != null -> SharePlatform.C139.displayName
-                    isXunlei -> SharePlatform.XUNLEI.displayName
-                    com.yunx.app.data.download.MagnetLink.isMagnet(suggestion) -> stringResource(R.string.rs_platform_magnet)
-                    else -> stringResource(R.string.rs_platform_generic)
-                }
-                val platformLogo = when {
-                    videoParsed != null -> videoParsed.platform.logoRes()
-                    githubParsed != null -> SharePlatform.GITHUB.logoRes()
-                    shareParsed != null -> shareParsed.platform.logoRes()
-                    c139Parsed != null -> SharePlatform.C139.logoRes()
-                    isXunlei -> SharePlatform.XUNLEI.logoRes()
-                    else -> null
-                }
-                val parsedPwd = shareParsed?.pwd ?: c139Parsed?.password
-
-                FloatClipboardSuggestCard(
-                    platformName = platformName,
-                    platformLogo = platformLogo,
-                    onPaste = { onPasteSuggestion(suggestion, parsedPwd) },
-                    onDismiss = onDismissSuggestion
                 )
             }
         }
@@ -591,74 +470,6 @@ private fun FloatInputContent(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium
             )
-        }
-    }
-}
-
-/**
- * 图二：剪贴板建议卡片
- */
-@Composable
-private fun FloatClipboardSuggestCard(
-    platformName: String,
-    @DrawableRes platformLogo: Int?,
-    onPaste: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        )
-    ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (platformLogo != null) {
-                    Image(
-                        painter = painterResource(platformLogo),
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp),
-                        contentScale = ContentScale.Fit
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Outlined.Link,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-                Spacer(modifier = Modifier.width(10.dp))
-                Column {
-                    Text(
-                        text = stringResource(R.string.rs_detected_share, platformName),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                    Text(
-                        text = stringResource(R.string.rs_paste_and_resolve_q),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
-            ) {
-                TextButton(onClick = onDismiss) {
-                    Text(
-                        text = stringResource(R.string.rs_ignore),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Button(onClick = onPaste) {
-                    Text(stringResource(R.string.rs_paste_and_resolve))
-                }
-            }
         }
     }
 }

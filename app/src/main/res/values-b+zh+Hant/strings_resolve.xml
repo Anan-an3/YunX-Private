@@ -32,7 +32,6 @@
     <string name="rs_platform_ilanzou">藍奏雲優享版</string>
     <string name="rs_platform_lanzou">藍奏雲</string>
     <string name="rs_platform_generic">網盤</string>
-    <string name="rs_platform_magnet">磁力連結</string>
 
     <!-- 平台短名（主頁捷徑色塊） -->
     <string name="rs_short_quark">夸克</string>
@@ -144,10 +143,6 @@
     <string name="rs_remove_shortcut_msg">「%1$s」將不再顯示在主頁捷徑中</string>
     <string name="rs_remove">移除</string>
     <string name="rs_loading">載入中…</string>
-    <string name="rs_detected_share">偵測到 %1$s 分享連結</string>
-    <string name="rs_paste_and_resolve_q">是否貼到解析框並開始解析？</string>
-    <string name="rs_ignore">忽略</string>
-    <string name="rs_paste_and_resolve">貼上並解析</string>
 
     <!-- 預覽 -->
     <string name="rs_preview">預覽</string>
@@ -192,54 +187,8 @@
     <string name="rs_save">儲存</string>
 
     <!-- 引導頁 -->
-    <string name="rs_app_name">雲析</string>
-    <string name="rs_app_icon_desc">雲析圖示</string>
-    <string name="rs_onboarding_tagline">網盤與影片連結解析 · 線上預覽 · 高速下載</string>
-    <string name="rs_fact_drives">10 大網盤</string>
-    <string name="rs_fact_video_platforms">7 大影片平台</string>
-    <string name="rs_fact_chunked_download">分段下載</string>
-    <string name="rs_fact_free">完全免費</string>
-    <string name="rs_open_source_repo">開源儲存庫</string>
-    <string name="rs_qq_not_installed">未安裝 QQ，群號已複製：%1$s</string>
-    <string name="rs_qq_group">QQ 群 %1$s</string>
-    <string name="rs_open_qq">開啟 QQ</string>
-    <string name="rs_read_before_use">使用前請閱讀</string>
-    <string name="rs_terms_intro">雲析是開源工具，以下是使用條款與免責說明</string>
-    <string name="rs_terms_title">使用者條款</string>
-    <string name="rs_terms_1">本應用程式是開源的網盤分享連結解析與下載工具，僅供個人學習、技術交流使用，請勿用於任何商業用途。</string>
-    <string name="rs_terms_2">請遵守你所使用網盤的服務條款及當地法律法規；不得利用本應用程式下載、傳播侵權或違法內容。</string>
-    <string name="rs_terms_3">網盤帳號憑證（Cookie / Token）僅保存在本機，不會上傳到任何伺服器。</string>
-    <string name="rs_terms_4">應用程式按「現狀」提供，不保證解析成功率與下載速度，也不對你的使用結果作出任何承諾。</string>
-    <string name="rs_disclaimer_title">免責聲明</string>
-    <string name="rs_disclaimer_1">下載內容的著作權歸原作者所有，請於下載後 24 小時內刪除。</string>
-    <string name="rs_disclaimer_2">使用本應用程式產生的任何後果由使用者自行承擔，開發者不承擔由此引起的任何責任。</string>
-    <string name="rs_license_title">開源授權</string>
-    <string name="rs_license_body">本專案基於 GNU AGPL-3.0 授權開源，原始碼公開於 %1$s。</string>
-    <string name="rs_terms_agree">點擊下方「開始使用」即表示你已閱讀並同意以上條款</string>
-    <string name="rs_previous">上一步</string>
-    <string name="rs_next">下一步</string>
-    <string name="rs_get_started">開始使用</string>
 
     <!-- 權限準備 -->
-    <string name="rs_permissions_title">權限準備</string>
-    <string name="rs_permissions_intro_required">雲析只用下面這幾項系統授權。儲存權限是 Android 9 及以下儲存檔案的必要權限，必須授權；其餘兩項可以跳過，之後也能在「設定」裡隨時更改</string>
-    <string name="rs_permissions_intro_optional">雲析只用下面這幾項系統授權，都可以跳過，之後也能在「設定」裡隨時更改</string>
-    <string name="rs_perm_notification_title">通知權限</string>
-    <string name="rs_perm_notification_desc">下載進度、完成提醒顯示在通知列，也能讓前景服務更穩定地運作；關閉後下載照常進行，只是看不到進度。</string>
-    <string name="rs_perm_granted">已開啟</string>
-    <string name="rs_perm_grant">授權</string>
-    <string name="rs_perm_go_settings">前往設定</string>
-    <string name="rs_perm_background_title">背景執行</string>
-    <string name="rs_perm_background_desc">把雲析加入「忽略電池最佳化」白名單，鎖屏或切到背景後下載不會被系統凍結（建議開啟）。</string>
-    <string name="rs_perm_whitelisted">已加入白名單</string>
-    <string name="rs_perm_storage_title">儲存權限</string>
-    <string name="rs_perm_storage_desc_required">儲存檔案到系統「下載」目錄需要儲存權限；Android 9 及以下這是必要權限，必須授權才能儲存檔案。</string>
-    <string name="rs_perm_storage_desc_optional">Android 10 及以上儲存檔案走系統媒體庫，不需要儲存權限。</string>
-    <string name="rs_perm_authorized">已授權</string>
-    <string name="rs_perm_no_need">無需授權</string>
-    <string name="rs_perm_go_settings_grant">前往設定授權</string>
-    <string name="rs_perm_skip_impact_required">跳過的影響：沒有通知權限 → 通知列看不到下載進度；沒有背景執行白名單 → 息屏後下載可能被暫停。儲存權限是必要權限，未授權無法儲存檔案，所以必須授權後才能開始使用。</string>
-    <string name="rs_perm_skip_impact_optional">跳過的影響：沒有通知權限 → 通知列看不到下載進度；沒有背景執行白名單 → 息屏後下載可能被暫停。Android 10 及以上儲存檔案不需要儲存權限。</string>
     <string name="rs_category_uncategorized">未分類</string>
     <string name="rs_category_video">影片</string>
     <string name="rs_category_document">文件</string>

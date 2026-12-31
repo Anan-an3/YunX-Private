@@ -32,7 +32,6 @@
     <string name="rs_platform_ilanzou">Lanczou Youxiang</string>
     <string name="rs_platform_lanzou">Lanczou Drive</string>
     <string name="rs_platform_generic">Drive</string>
-    <string name="rs_platform_magnet">Lien Magnet</string>
 
     <!-- Libellés courts des plateformes (tuiles des raccourcis d\'accueil) -->
     <string name="rs_short_quark">Quark</string>
@@ -144,10 +143,6 @@
     <string name="rs_remove_shortcut_msg">« %1$s » ne figurera plus dans les raccourcis d\'accueil</string>
     <string name="rs_remove">Retirer</string>
     <string name="rs_loading">Chargement…</string>
-    <string name="rs_detected_share">Lien de partage %1$s détecté</string>
-    <string name="rs_paste_and_resolve_q">Le coller dans le champ et lancer l\'analyse ?</string>
-    <string name="rs_ignore">Ignorer</string>
-    <string name="rs_paste_and_resolve">Coller et analyser</string>
 
     <!-- Aperçu -->
     <string name="rs_preview">Aperçu</string>
@@ -192,54 +187,8 @@
     <string name="rs_save">Enregistrer</string>
 
     <!-- Onboarding -->
-    <string name="rs_app_name">YunX</string>
-    <string name="rs_app_icon_desc">Icône YunX</string>
-    <string name="rs_onboarding_tagline">Analyse de liens Drive et vidéo · Aperçu en ligne · Téléchargements rapides</string>
-    <string name="rs_fact_drives">10 drives</string>
-    <string name="rs_fact_video_platforms">7 plateformes vidéo</string>
-    <string name="rs_fact_chunked_download">Téléchargement segmenté</string>
-    <string name="rs_fact_free">Entièrement gratuit</string>
-    <string name="rs_open_source_repo">Dépôt open source</string>
-    <string name="rs_qq_not_installed">QQ n\'est pas installé ; numéro de groupe copié : %1$s</string>
-    <string name="rs_qq_group">Groupe QQ %1$s</string>
-    <string name="rs_open_qq">Ouvrir QQ</string>
-    <string name="rs_read_before_use">À lire avant utilisation</string>
-    <string name="rs_terms_intro">YunX est un outil open source. Les conditions et la clause de non-responsabilité sont ci-dessous.</string>
-    <string name="rs_terms_title">Conditions d\'utilisation</string>
-    <string name="rs_terms_1">Cette application est un outil open source d\'analyse et de téléchargement de liens de partage de drives, destiné uniquement à l\'étude personnelle et aux échanges techniques. Ne l\'utilisez à aucune fin commerciale.</string>
-    <string name="rs_terms_2">Respectez les conditions d\'utilisation des drives que vous utilisez ainsi que les lois locales. N\'utilisez pas cette application pour télécharger ou diffuser des contenus contrefaisants ou illégaux.</string>
-    <string name="rs_terms_3">Les identifiants de compte Drive (Cookie / Token) sont stockés uniquement sur cet appareil et ne sont jamais envoyés à un serveur.</string>
-    <string name="rs_terms_4">L\'application est fournie « en l\'état ». Aucune garantie n\'est donnée quant au taux de réussite de l\'analyse ou à la vitesse de téléchargement, et aucun engagement n\'est pris sur vos résultats.</string>
-    <string name="rs_disclaimer_title">Clause de non-responsabilité</string>
-    <string name="rs_disclaimer_1">Le contenu téléchargé reste la propriété de ses auteurs originaux. Veuillez le supprimer dans les 24 heures suivant le téléchargement.</string>
-    <string name="rs_disclaimer_2">Vous êtes seul responsable des conséquences de l\'utilisation de cette application ; le développeur décline toute responsabilité en découlant.</string>
-    <string name="rs_license_title">Licence open source</string>
-    <string name="rs_license_body">Ce projet est open source sous licence GNU AGPL-3.0 ; le code source est disponible sur %1$s.</string>
-    <string name="rs_terms_agree">En touchant « Commencer » ci-dessous, vous confirmez avoir lu et accepté les conditions ci-dessus</string>
-    <string name="rs_previous">Précédent</string>
-    <string name="rs_next">Suivant</string>
-    <string name="rs_get_started">Commencer</string>
 
     <!-- Préparation des autorisations -->
-    <string name="rs_permissions_title">Préparation des autorisations</string>
-    <string name="rs_permissions_intro_required">YunX n\'utilise que les autorisations système ci-dessous. L\'autorisation de stockage est requise pour enregistrer des fichiers sous Android 9 et antérieur ; les deux autres peuvent être ignorées et modifiées plus tard dans les Réglages.</string>
-    <string name="rs_permissions_intro_optional">YunX n\'utilise que les autorisations système ci-dessous. Elles peuvent toutes être ignorées et modifiées plus tard dans les Réglages.</string>
-    <string name="rs_perm_notification_title">Autorisation de notification</string>
-    <string name="rs_perm_notification_desc">La progression et les notifications de fin de téléchargement s\'affichent dans la barre de notifications, et le service de premier plan fonctionne plus stablement. Si elle est désactivée, les téléchargements continuent mais la progression n\'est plus visible.</string>
-    <string name="rs_perm_granted">Activée</string>
-    <string name="rs_perm_grant">Autoriser</string>
-    <string name="rs_perm_go_settings">Ouvrir les réglages</string>
-    <string name="rs_perm_background_title">Exécution en arrière-plan</string>
-    <string name="rs_perm_background_desc">Ajoutez YunX à la liste des applications exemptées d\'optimisation de la batterie pour que les téléchargements ne soient pas gelés lorsque l\'écran est verrouillé ou l\'application en arrière-plan (recommandé).</string>
-    <string name="rs_perm_whitelisted">Liste blanche</string>
-    <string name="rs_perm_storage_title">Autorisation de stockage</string>
-    <string name="rs_perm_storage_desc_required">L\'enregistrement de fichiers dans le dossier Téléchargements du système nécessite l\'autorisation de stockage ; sous Android 9 et antérieur, elle est obligatoire.</string>
-    <string name="rs_perm_storage_desc_optional">Sous Android 10 et ultérieur, les fichiers sont enregistrés via la médiathèque du système et l\'autorisation de stockage n\'est pas nécessaire.</string>
-    <string name="rs_perm_authorized">Accordée</string>
-    <string name="rs_perm_no_need">Non requise</string>
-    <string name="rs_perm_go_settings_grant">Autoriser dans les réglages</string>
-    <string name="rs_perm_skip_impact_required">Si ignorée : sans autorisation de notification → la progression n\'apparaît pas dans la barre de notifications ; sans liste blanche d\'arrière-plan → les téléchargements peuvent se mettre en pause lorsque l\'écran s\'éteint. L\'autorisation de stockage est obligatoire : vous devez l\'accorder avant de commencer.</string>
-    <string name="rs_perm_skip_impact_optional">Si ignorée : sans autorisation de notification → la progression n\'apparaît pas dans la barre de notifications ; sans liste blanche d\'arrière-plan → les téléchargements peuvent se mettre en pause lorsque l\'écran s\'éteint. Sous Android 10 et ultérieur, l\'autorisation de stockage n\'est pas nécessaire pour enregistrer des fichiers.</string>
     <string name="rs_category_uncategorized">Non classé</string>
     <string name="rs_category_video">Vidéo</string>
     <string name="rs_category_document">Documents</string>

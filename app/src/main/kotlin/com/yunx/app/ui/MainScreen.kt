@@ -169,8 +169,7 @@ import com.yunx.app.ui.screens.DownloadSettingsScreen
 import com.yunx.app.ui.screens.HistoryScreen
 import com.yunx.app.ui.screens.LinkOpenScreen
 import com.yunx.app.ui.screens.MultiAccountDownloadScreen
-import com.yunx.app.ui.screens.NetworkUpdateScreen
-import com.yunx.app.ui.screens.OnboardingScreen
+import com.yunx.app.ui.screens.DownloadThreadsScreen
 import com.yunx.app.ui.screens.ResolveScreen
 import com.yunx.app.ui.screens.SettingsScreen
 import com.yunx.app.ui.screens.UpdateSheet
@@ -236,8 +235,8 @@ internal const val OVERLAY_KEY_MULTI_ACCOUNT = "overlay-multi-account"
 /** 下载设置页：从设置页「下载设置」那一行进入，整行长成整页 */
 internal const val OVERLAY_KEY_DOWNLOAD_SETTINGS = "overlay-download-settings"
 
-/** 网络与更新页：从设置页「网络与更新」那一行进入，整行长成整页 */
-internal const val OVERLAY_KEY_NETWORK_UPDATE = "overlay-network-update"
+/** 下载线程页：从设置页「下载线程」那一行进入，整行长成整页 */
+internal const val OVERLAY_KEY_DOWNLOAD_THREADS = "overlay-download-threads"
 
 /**
  * 主页框架：
@@ -302,7 +301,7 @@ fun MainScreen(
     var showLinkOpen by rememberSaveable { mutableStateOf(false) }
     var showMultiAccountDownload by rememberSaveable { mutableStateOf(false) }
     var showDownloadSettings by rememberSaveable { mutableStateOf(false) }
-    var showNetworkUpdate by rememberSaveable { mutableStateOf(false) }
+    var showDownloadThreads by rememberSaveable { mutableStateOf(false) }
     var showBookmarks by rememberSaveable { mutableStateOf(false) }
     var showHistory by rememberSaveable { mutableStateOf(false) }
     var showGopeed by rememberSaveable { mutableStateOf(false) }
@@ -313,39 +312,8 @@ fun MainScreen(
     // 按可用窗口宽高选择导航，支持分屏与平板窗口
     val windowConfiguration = LocalConfiguration.current
     val useRail = useNavigationRail(windowConfiguration.screenWidthDp, windowConfiguration.screenHeightDp)
-    // 首次启动引导页（context 声明后检测）
-    var showOnboarding by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        val prefs = context.getSharedPreferences("yunx_prefs", android.content.Context.MODE_PRIVATE)
-        showOnboarding = !prefs.getBoolean("onboarding_shown", false)
-    }
-
-    // 更新检测：请求 GitHub 最新 Release（仓库无 Release / 网络失败则不提示，失败原因看 YunX-Update 日志）
     var showUpdateSheet by remember { mutableStateOf(false) }
-    // 最近一次成功拿到的真实 Release：既用于「发现新版本」弹窗，也供设置页的开发调试入口直接预览
     var latestRelease by remember { mutableStateOf<UpdateChecker.Release?>(null) }
-    LaunchedEffect(Unit) {
-        when (val result = UpdateChecker.fetchLatestRelease(ThemeController.acceptPrereleaseUpdate)) {
-            is UpdateChecker.CheckResult.Failure -> Unit // 启动检查不打扰用户，失败原因已由 UpdateChecker 打 E 级日志
-            is UpdateChecker.CheckResult.Success -> {
-                val release = result.release
-                latestRelease = release
-                val current = UpdateChecker.currentVersion(context)
-                val prefs = context.getSharedPreferences("yunx_prefs", android.content.Context.MODE_PRIVATE)
-                val ignored = prefs.getString("ignored_version", "")
-                if (UpdateChecker.compareVersions(release.tagName, current) > 0 &&
-                    release.tagName != ignored
-                ) {
-                    showUpdateSheet = true
-                }
-            }
-        }
-    }
-
-    /**
-     * 手动检查更新：与启动检查共用同一份状态和同一个 [UpdateSheet]（设置页不再自己实现一份弹窗）。
-     * 失败时把 [UpdateChecker.CheckResult.Failure.reason] 直接显示出来，方便区分断网 / 限流 / 仓库无 Release。
-     */
     val checkForUpdate: () -> Unit = {
         scope.launch {
             SnackbarController.show(AppStrings.get(R.string.vm_main_checking_update))
@@ -363,18 +331,6 @@ fun MainScreen(
                     }
                 }
             }
-        }
-    }
-
-    /**
-     * 开发调试入口「显示检查更新弹窗」：只用已经拿到的真实 Release 打开弹窗，
-     * 不发网络请求、也不比较版本号（想预览就先在设置页联网检查一次更新）。
-     */
-    val previewUpdateSheet: () -> Unit = {
-        if (latestRelease != null) {
-            showUpdateSheet = true
-        } else {
-            SnackbarController.show(AppStrings.get(R.string.vm_main_release_unavailable))
         }
     }
 
@@ -725,6 +681,7 @@ fun MainScreen(
     }
     val windows: ResolveWindows = viewModel()
     val windowStates = rememberSaveableStateHolder()
+    var showWindows by rememberSaveable { mutableStateOf(false) }
     val resolveFactory = remember {
         ResolveViewModel.Factory(
             repository,
@@ -760,7 +717,7 @@ fun MainScreen(
             detailedNamingProvider = { settings.mediaNamingDetailed },
             // 批量下载是否新建文件夹（默认开=原有行为；关=平铺到默认目录）
             batchFolderProvider = { settings.batchDownloadFolderEnabled },
-            // GitHub 下载镜像：与「关于 → 网络与更新」里的设置保持一致（留空用内置默认）。
+            // GitHub 下载镜像：与「关于 → 下载线程」里的设置保持一致（留空用内置默认）。
             // ★ 之前这里没注入，GitHub 文件下载始终用内置默认镜像，用户在设置里换镜像只影响
             //   APK 更新下载；内置镜像不可达时（issue #269 的 0%），用户没有任何可切换的入口。
             mirrorPrefixProvider = {
@@ -813,23 +770,6 @@ fun MainScreen(
             currentTab = MainTab.Resolve
             resolveViewModel.consumeUpdateFallbackToResolve()
         }
-    }
-
-    // ★ 电池优化引导不再在这里弹：统一收到引导页第 3 页（OnboardingPermissionPage 的「后台运行」卡片），
-    //   之后只有设置页「锁屏后保持下载」那一项里的手动入口能再次跳系统设置。
-
-    // 首次启动引导页：全屏覆盖（优先级最高）
-    if (showOnboarding) {
-        OnboardingScreen(
-            onFinish = {
-                context.getSharedPreferences("yunx_prefs", android.content.Context.MODE_PRIVATE)
-                    .edit()
-                    .putBoolean("onboarding_shown", true)
-                    .apply()
-                showOnboarding = false
-            }
-        )
-        return
     }
 
     // 夸克登录页：全屏覆盖
@@ -1048,7 +988,7 @@ fun MainScreen(
         showLinkOpen -> OVERLAY_KEY_LINK_OPEN
         showMultiAccountDownload -> OVERLAY_KEY_MULTI_ACCOUNT
         showDownloadSettings -> OVERLAY_KEY_DOWNLOAD_SETTINGS
-        showNetworkUpdate -> OVERLAY_KEY_NETWORK_UPDATE
+        showDownloadThreads -> OVERLAY_KEY_DOWNLOAD_THREADS
         showHistory -> OVERLAY_KEY_HISTORY
         showBookmarks -> OVERLAY_KEY_BOOKMARKS
         showGopeed -> OVERLAY_KEY_GOPEED
@@ -1113,9 +1053,9 @@ fun MainScreen(
                     rememberSharedContentState(OVERLAY_KEY_DOWNLOAD_SETTINGS),
                     animatedVisibilityScope = sourceScope
                 )
-                // 「网络与更新」行 → 网络与更新页
-                val networkUpdateRowModifier = Modifier.sharedBounds(
-                    rememberSharedContentState(OVERLAY_KEY_NETWORK_UPDATE),
+                // 「下载线程」行 → 下载线程页
+                val downloadThreadsRowModifier = Modifier.sharedBounds(
+                    rememberSharedContentState(OVERLAY_KEY_DOWNLOAD_THREADS),
                     animatedVisibilityScope = sourceScope
                 )
                 Box(modifier = Modifier.fillMaxSize()) {
@@ -1130,6 +1070,14 @@ fun MainScreen(
                             Text(text = stringResource(currentTab.titleRes))
                         },
                         actions = {
+                            if (currentTab == MainTab.Settings) {
+                                TextButton(onClick = checkForUpdate) {
+                                    Text(stringResource(R.string.settings_check_update))
+                                }
+                            }
+                            if (currentTab == MainTab.Resolve) {
+                                WindowCounter(windows.ids.size) { showWindows = true }
+                            }
                             // 解析页标题右上角：解析历史入口，与收藏图标同一组。
                             if (currentTab == MainTab.Resolve) {
                                 IconButton(
@@ -1180,26 +1128,21 @@ fun MainScreen(
                         )
                     )
                 }
-                // ★ Material 3 Expressive 动效规格：MaterialTheme.motionScheme 是 @Composable 属性，只能在 composable 作用域读取；
-                //   而 AnimatedContent 的 transitionSpec 是普通 lambda（非 @Composable），所以必须在这里先取好、再捕获进 lambda。
-                //   （P4 全项目替换 tween 时遵循同一规则：规格取在 composable 里，transitionSpec / 回调里只用捕获值）
-                val motionScheme = MaterialTheme.motionScheme
-                val tabSlideSpec = motionScheme.defaultSpatialSpec<IntOffset>()
-                val tabFadeSpec = motionScheme.defaultEffectsSpec<Float>()
                 // Tab 内容区（竖屏 / 横屏共用）：每个页面独立保存状态，切换 Tab 再切回来不丢失；带 Material3 过渡动画（按 Tab 顺序决定方向）
+                val tabSlideSpec = remember { tween<IntOffset>(185) }
+                val tabFadeSpec = remember { tween<Float>(145) }
                 val tabContent: @Composable () -> Unit = {
                     AnimatedContent(
                         targetState = currentTab,
                         transitionSpec = {
                             // 根据 Tab 顺序决定滑动方向：向右切（新Tab在右边）→ 新页从右滑入；向左切反向
                             val forward = targetState.ordinal > initialState.ordinal
-                            // 位移/尺寸走 spatial 弹簧，透明度/颜色走 effects 弹簧（替代原来的 tween(220)/tween(160)）
                             if (forward) {
-                                (fadeIn(tabFadeSpec) + slideInHorizontally(tabSlideSpec) { it / 4 })
-                                    .togetherWith(fadeOut(tabFadeSpec) + slideOutHorizontally(tabSlideSpec) { -it / 4 })
+                                (fadeIn(tabFadeSpec) + slideInHorizontally(tabSlideSpec) { it / 12 })
+                                    .togetherWith(fadeOut(tabFadeSpec) + slideOutHorizontally(tabSlideSpec) { -it / 12 })
                             } else {
-                                (fadeIn(tabFadeSpec) + slideInHorizontally(tabSlideSpec) { -it / 4 })
-                                    .togetherWith(fadeOut(tabFadeSpec) + slideOutHorizontally(tabSlideSpec) { it / 4 })
+                                (fadeIn(tabFadeSpec) + slideInHorizontally(tabSlideSpec) { -it / 12 })
+                                    .togetherWith(fadeOut(tabFadeSpec) + slideOutHorizontally(tabSlideSpec) { it / 12 })
                             }
                         },
                         label = "mainTab"
@@ -1207,10 +1150,6 @@ fun MainScreen(
                         saveableStateHolder.SaveableStateProvider(tab) {
                             when (tab) {
                                 MainTab.Resolve -> Column(Modifier.fillMaxSize()) {
-                                    ResolveWindowBar(windows, resolveFactory) { id ->
-                                        windowStates.removeState(id)
-                                        windows.close(id)
-                                    }
                                     windowStates.SaveableStateProvider(windows.active) {
                                         val windowId = windows.active
                                         val request = windows.pending[windowId]
@@ -1229,7 +1168,7 @@ fun MainScreen(
                                             onOpenBookmarks = { showBookmarks = true },
                                             incomingLink = request?.first,
                                             incomingPwd = request?.second,
-                                            onDraftChanged = { windows.markDraft(windowId, it) },
+                                            onDraftChanged = { link, hasPassword -> windows.markDraft(windowId, link, hasPassword) },
                                             onIncomingLinkConsumed = { windows.pending.remove(windowId) }
                                         )
                                     }
@@ -1379,15 +1318,12 @@ fun MainScreen(
                                     engineRowModifier = engineRowModifier,
                                     linkOpenRowModifier = linkOpenRowModifier,
                                     downloadSettingsRowModifier = downloadSettingsRowModifier,
-                                    networkUpdateRowModifier = networkUpdateRowModifier,
+                                    downloadThreadsRowModifier = downloadThreadsRowModifier,
                                     onGopeedClick = { showGopeed = true },
                                     onLinkOpenClick = { showLinkOpen = true },
                                     onDownloadSettingsClick = { showDownloadSettings = true },
-                                    onNetworkUpdateClick = { showNetworkUpdate = true },
+                                    onDownloadThreadsClick = { showDownloadThreads = true },
                                     backupManager = backupManager,
-                                    // 手动检查更新与开发调试预览都复用 MainScreen 的更新弹窗状态
-                                    onCheckUpdate = checkForUpdate,
-                                    onPreviewUpdateSheet = previewUpdateSheet
                                 )
                             }
                         }
@@ -1490,8 +1426,8 @@ fun MainScreen(
                                 // 「多账号下载」入口透传给下载设置页
                                 onMultiAccountClick = { showMultiAccountDownload = true }
                             )
-                            OVERLAY_KEY_NETWORK_UPDATE -> NetworkUpdateScreen(
-                                onBack = { showNetworkUpdate = false }
+                            OVERLAY_KEY_DOWNLOAD_THREADS -> DownloadThreadsScreen(
+                                onBack = { showDownloadThreads = false }
                             )
                             OVERLAY_KEY_GOPEED -> DownloadEngineScreen(onBack = { showGopeed = false })
                             OVERLAY_KEY_HISTORY -> HistoryScreen(
@@ -1521,7 +1457,14 @@ fun MainScreen(
         }
     }
 
-    // 发现新版本（底部弹窗，覆盖在主页之上）：全应用唯一的更新弹窗实现，启动检查 / 手动检查 / 开发调试预览共用
+    if (showWindows) {
+        ResolveOverview(
+            windows = windows,
+            factory = resolveFactory,
+            discard = { windowStates.removeState(it) },
+            onDismiss = { showWindows = false }
+        )
+    }
     latestRelease?.let { release ->
         if (showUpdateSheet) {
             UpdateSheet(

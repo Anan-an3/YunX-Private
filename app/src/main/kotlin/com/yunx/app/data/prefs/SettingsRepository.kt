@@ -31,7 +31,7 @@ class SettingsRepository(context: Context) {
 
     /**
      * 下载线程数「通用」值（总开关）：手动添加与未单独设置的平台都跟随它。
-     * 默认 32，上限 512（真实并发另见 [MAX_DOWNLOAD_THREADS] 的说明）。
+     * 默认 8，上限 512（真实并发另见 [MAX_DOWNLOAD_THREADS] 的说明）。
      */
     var downloadThreads: Int
         get() = prefs.getInt(prefsKey(DownloadPlatform.GENERIC), DEFAULT_DOWNLOAD_THREADS)
@@ -39,21 +39,11 @@ class SettingsRepository(context: Context) {
         set(value) = setDownloadThreads(DownloadPlatform.GENERIC, value)
 
     /**
-     * 获取指定平台实际生效的下载线程数：平台单独设置过则用单独值；
-     * 未单独设置时，迅雷用建议默认值 8（不跟随通用，避免默认跳到 32），
-     * 其余平台跟随通用总开关。
-     * 旧版本已存的 `download_threads_<platform>` 视为单独设置，行为不变。
+     * 获取指定平台实际生效的下载线程数：平台单独设置过则用单独值，否则跟随通用。
      */
     fun downloadThreadsFor(platform: String): Int {
         if (platform.isBlank() || platform == DownloadPlatform.GENERIC) return downloadThreads
-        if (!prefs.contains(prefsKey(platform))) {
-            return if (platform == DownloadPlatform.XUNLEI) {
-                DEFAULT_XUNLEI_DOWNLOAD_THREADS
-            } else {
-                downloadThreads
-            }
-        }
-        return prefs.getInt(prefsKey(platform), DEFAULT_DOWNLOAD_THREADS)
+        return prefs.getInt(prefsKey(platform), downloadThreads)
             .coerceIn(1, MAX_DOWNLOAD_THREADS)
     }
 
@@ -68,7 +58,7 @@ class SettingsRepository(context: Context) {
         prefs.edit().putInt(prefsKey(platform), value.coerceIn(1, MAX_DOWNLOAD_THREADS)).apply()
     }
 
-    /** 清除平台单独设置：迅雷恢复默认 8，其余平台恢复跟随通用总开关；通用无单独设置可清 */
+    /** 清除平台单独设置：恢复跟随通用线程数；通用无单独设置可清 */
     fun clearCustomDownloadThreads(platform: String) {
         if (!hasCustomDownloadThreads(platform)) return
         prefs.edit().remove(prefsKey(platform)).apply()
@@ -248,25 +238,6 @@ class SettingsRepository(context: Context) {
         get() = prefs.getBoolean("hide_unlogged_drives", false)
         set(value) {
             prefs.edit().putBoolean("hide_unlogged_drives", value).apply()
-        }
-
-    /**
-     * 列表缩略图：在网盘/分享文件列表里给图片显示小图（默认开启）。
-     *
-     * 关掉后**一个取图请求都不发**（不是加载完再隐藏）：缩略图要走各网盘接口或图床，
-     * 流量与请求数都不该在用户不想看时白花。运行态见 `ThemeController.cloudThumbnails`。
-     */
-    var cloudThumbnails: Boolean
-        get() = prefs.getBoolean("cloud_thumbnails", true)
-        set(value) {
-            prefs.edit().putBoolean("cloud_thumbnails", value).apply()
-        }
-
-    /** 自动识别剪贴板分享链接：关闭后完全不读取剪贴板（默认开启） */
-    var clipboardSuggestEnabled: Boolean
-        get() = prefs.getBoolean("clipboard_suggest_enabled", true)
-        set(value) {
-            prefs.edit().putBoolean("clipboard_suggest_enabled", value).apply()
         }
 
     /** 接受预发布版更新：检查更新时把 GitHub Pre-release 也算作新版本（默认关闭） */
@@ -470,7 +441,7 @@ class SettingsRepository(context: Context) {
     }
 
     companion object {
-        const val DEFAULT_DOWNLOAD_THREADS = 32
+        const val DEFAULT_DOWNLOAD_THREADS = 8
 
         /** 下载引擎标识（[downloadEngine] 的取值）：内置 Kotlin 分片下载器 */
         const val ENGINE_BUILTIN = "builtin"
@@ -492,8 +463,6 @@ class SettingsRepository(context: Context) {
          * 旧版本存过 128/256/512 的用户现在能真正用上这些档位。
          */
         const val MAX_DOWNLOAD_THREADS = 512
-        /** 迅雷未单独设置时的建议默认值（过高可能被 CDN 拒绝 Range） */
-        const val DEFAULT_XUNLEI_DOWNLOAD_THREADS = 8
         const val DEFAULT_MAX_CONCURRENT_DOWNLOADS = 3
         const val DEFAULT_DOWNLOAD_RETRY_COUNT = 3
         const val DEFAULT_PROXY_PORT = 7890

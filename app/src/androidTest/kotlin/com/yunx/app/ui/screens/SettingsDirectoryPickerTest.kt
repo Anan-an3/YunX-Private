@@ -99,19 +99,12 @@ class SettingsDirectoryPickerTest {
                         Box(Modifier.fillMaxSize()) {
                             SettingsScreen(
                                 scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
-                                onThemeClick = {},
-                                onAboutClick = {},
                                 onGopeedClick = {},
-                                onSupportClick = {},
                                 // 链接唤起页入口（深链接注册项开关页），此用例不涉及
                                 onLinkOpenClick = {},
-                                // 语言、下载设置、网络与更新入口；本用例不涉及
-                                onLanguageClick = {},
                                 onDownloadSettingsClick = {},
-                                onNetworkUpdateClick = {},
+                                onDownloadThreadsClick = {},
                                 backupManager = backupManager,
-                                onCheckUpdate = {},
-                                onPreviewUpdateSheet = {}
                             )
                             GlobalSnackbarHost()
                         }

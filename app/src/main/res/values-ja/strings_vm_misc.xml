@@ -81,7 +81,6 @@
     <string name="vm_main_checking_update">更新を確認しています…</string>
     <string name="vm_main_update_check_failed">更新の確認に失敗しました：%1$s</string>
     <string name="vm_main_up_to_date">すでに最新バージョンです</string>
-    <string name="vm_main_release_unavailable">Release データを取得できませんでした。先にインターネットに接続して更新を確認してください</string>
     <string name="vm_main_github_token_invalid_cleared">GitHub Token が無効または期限切れです。自動的にクリアして匿名の上限に戻しました。再設定してください</string>
     <string name="vm_main_verify_done_logging_in">確認が完了しました。自動的にログインしています…</string>
     <string name="vm_main_verify_incomplete">確認が完了していません。再試行してください</string>

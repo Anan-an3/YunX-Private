@@ -165,7 +165,7 @@ fun ResolveScreen(
     incomingPwd: String? = null,
     /** [incomingLink] 被接手后回调（宿主清空，避免重组时重复解析） */
     onIncomingLinkConsumed: () -> Unit = {},
-    onDraftChanged: (Boolean) -> Unit = {},
+    onDraftChanged: (String, Boolean) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val state = viewModel.uiState
@@ -185,7 +185,7 @@ fun ResolveScreen(
     var link by rememberSaveable { mutableStateOf("") }
     var pwd by rememberSaveable { mutableStateOf("") }
     var pwdEdited by rememberSaveable { mutableStateOf(false) }
-    androidx.compose.runtime.SideEffect { onDraftChanged(link.isNotBlank() || pwd.isNotBlank()) }
+    LaunchedEffect(link, pwd.isNotBlank()) { onDraftChanged(link, pwd.isNotBlank()) }
 
     // 深链接 / 外部分享进来：走统一解析入口（先试视频、再试 GitHub / 网盘），
     // 但**直接发起解析**——用户是明确点了链接/分享了链接，不该再让他手动点一次「解析」。
@@ -202,71 +202,6 @@ fun ResolveScreen(
         pwdEdited = true
         viewModel.startVideoResolve(text, parsedPwd)
         onIncomingLinkConsumed()
-    }
-
-    // 剪贴板分享链接提示状态：待提示的剪贴板文本 + 已忽略的文本
-    // 用 rememberSaveable：切换 Tab 后返回仍保留（避免「忽略后切页回来又弹」）
-    var clipboardSuggestion by rememberSaveable { mutableStateOf<String?>(null) }
-    var ignoredClipboard by rememberSaveable { mutableStateOf<String?>(null) }
-
-    // 检测函数：读取剪贴板，满足条件则设置提示（三重触发：组合时 / ON_RESUME / 剪贴板变化）
-    val maybeSuggestClipboard: () -> Unit = {
-        val text = readClipboardSafely(context)
-        if (text != null &&
-            state is ResolveUiState.Idle &&
-            text.isNotBlank() &&
-            text != link &&
-            text != ignoredClipboard &&
-            (ShareLinkParser.parse(text) != null || GitHubLinkParser.parse(text) != null ||
-                VideoLinkParser.looksLikeVideoLink(text) || C139KoulingParser.parse(text) != null)
-        ) {
-            clipboardSuggestion = text
-        }
-    }
-
-    val lifecycleOwner = LocalLifecycleOwner.current
-    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    // 设置页「自动识别剪贴板」：关闭后不注册监听、不读剪贴板，并立刻收起已有提示
-    val clipboardSuggestEnabled = ThemeController.clipboardSuggestEnabled
-    DisposableEffect(lifecycleOwner, clipboard, clipboardSuggestEnabled) {
-        if (!clipboardSuggestEnabled) {
-            clipboardSuggestion = null
-            onDispose { }
-        } else {
-            // 剪贴板变化立即检测（前台最灵敏，复制即提示）
-            val clipListener = ClipboardManager.OnPrimaryClipChangedListener {
-                maybeSuggestClipboard()
-                // 部分 ROM 剪贴板内容写入有延迟，300ms 后重试一次
-                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                    maybeSuggestClipboard()
-                }, 300)
-            }
-            clipboard.addPrimaryClipChangedListener(clipListener)
-            // 打开应用 / 从后台切回时检测
-            val observer = LifecycleEventObserver { _, event ->
-                if (event == Lifecycle.Event.ON_RESUME) maybeSuggestClipboard()
-            }
-            lifecycleOwner.lifecycle.addObserver(observer)
-            // 冷启动兜底：组合完成立即检测一次（避免 ON_RESUME 早于 observer 注册导致漏检）
-            maybeSuggestClipboard()
-            onDispose {
-                clipboard.removePrimaryClipChangedListener(clipListener)
-                lifecycleOwner.lifecycle.removeObserver(observer)
-            }
-        }
-    }
-
-    // Android 11 及以下：轻量轮询兜底（2s 一次）。
-    // 部分 ROM（如 vivo）剪贴板监听不触发时仍能识别；Android 12+ 读剪贴板会弹系统提示，不轮询。
-    // 设置页关闭开关后同样不轮询（此时应用完全不读剪贴板）。
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-        LaunchedEffect(clipboardSuggestEnabled) {
-            if (!clipboardSuggestEnabled) return@LaunchedEffect
-            while (true) {
-                kotlinx.coroutines.delay(2000)
-                maybeSuggestClipboard()
-            }
-        }
     }
 
     // 链接变化时自动匹配提取码（用户未手动输入时）
@@ -290,8 +225,9 @@ fun ResolveScreen(
         // 状态切换过渡：输入态/加载/详情/错误之间平滑淡入淡出（对齐网盘页：不上下移动）
         AnimatedContent(
             targetState = state,
+            contentKey = { it::class },
             transitionSpec = {
-                fadeIn(effectsDefault()) togetherWith fadeOut(effectsFast())
+                fadeIn(androidx.compose.animation.core.tween(145)) togetherWith fadeOut(androidx.compose.animation.core.tween(95))
             },
             label = "resolveState"
         ) { s ->
@@ -441,63 +377,6 @@ fun ResolveScreen(
             }
         }
 
-        // 剪贴板分享链接提示卡片（仅输入页、有待提示内容时显示，带弹出动画）
-        // animatedSuggestion 保留最后提示内容，保证退出动画期间卡片不消失
-        var animatedSuggestion by remember { mutableStateOf<String?>(null) }
-        LaunchedEffect(clipboardSuggestion) {
-            clipboardSuggestion?.let { animatedSuggestion = it }
-        }
-        AnimatedVisibility(
-            visible = state is ResolveUiState.Idle && clipboardSuggestion != null,
-            enter = fadeIn(effectsDefault()) +
-                slideInVertically(spatialDefault()) { -it / 2 } +
-                scaleIn(tween(250, delayMillis = 60)),   // 保留 tween：弹簧规格无法表达 60ms 延迟
-            exit = fadeOut(effectsFast()) +
-                slideOutVertically(spatialFast()) { -it / 2 } +
-                scaleOut(spatialFast()),
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            animatedSuggestion?.let { suggestion ->
-                val shareParsed = ShareLinkParser.parse(suggestion)
-                val c139Parsed = C139KoulingParser.parse(suggestion)
-                val githubParsed = GitHubLinkParser.parse(suggestion)
-                val videoParsed = VideoLinkParser.parse(suggestion)
-                val platformName = when {
-                    videoParsed != null -> videoParsed.platform.displayName
-                    githubParsed != null -> "GitHub"
-                    shareParsed != null -> shareParsed.platform.displayName
-                    c139Parsed != null -> SharePlatform.C139.displayName
-                    else -> stringResource(R.string.rs_platform_generic)
-                }
-                val platformLogo = when {
-                    videoParsed != null -> videoParsed.platform.logoRes()
-                    githubParsed != null -> SharePlatform.GITHUB.logoRes()
-                    shareParsed != null -> shareParsed.platform.logoRes()
-                    c139Parsed != null -> SharePlatform.C139.logoRes()
-                    else -> null
-                }
-                val parsedPwd = shareParsed?.pwd ?: c139Parsed?.password
-                ClipboardSuggestCard(
-                    platformName = platformName,
-                    platformLogo = platformLogo,
-                    onPaste = {
-                        link = suggestion
-                        pwd = parsedPwd.orEmpty()
-                        pwdEdited = true
-                        clipboardSuggestion = null
-                        // 统一入口：先试视频、再试 GitHub、最后网盘
-                        viewModel.startVideoResolve(suggestion, parsedPwd)
-                    },
-                    onDismiss = {
-                        ignoredClipboard = suggestion
-                        clipboardSuggestion = null
-                    }
-                )
-            }
-        }
     }
 
     // 获取下载直链加载弹窗（转存/取链需要时间，避免无反馈）
@@ -893,87 +772,6 @@ private fun LoadingContent() {
     }
 }
 
-/** 安全读取剪贴板最新文本；失败返回 null（部分 ROM 可能限制剪贴板访问） */
-private fun readClipboardSafely(context: Context): String? = runCatching {
-    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    cm.primaryClip
-        ?.takeIf { it.itemCount > 0 }
-        ?.getItemAt(0)
-        ?.coerceToText(context)
-        ?.toString()
-}.getOrNull()
-
-/** 剪贴板分享链接提示卡片：检测到分享链接时，询问是否粘贴解析 */
-@Composable
-private fun ClipboardSuggestCard(
-    platformName: String,
-    /** 平台 Logo；识别不出平台时为 null，退回原来的链接图标 */
-    @DrawableRes platformLogo: Int?,
-    onPaste: () -> Unit,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        )
-    ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (platformLogo != null) {
-                    Image(
-                        painter = painterResource(platformLogo),
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp),
-                        contentScale = ContentScale.Fit
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Outlined.Link,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-                Spacer(modifier = Modifier.width(10.dp))
-                Column {
-                    Text(
-                        text = stringResource(R.string.rs_detected_share, platformName),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                    Text(
-                        text = stringResource(R.string.rs_paste_and_resolve_q),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(6.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.rs_ignore), color = MaterialTheme.colorScheme.onPrimaryContainer)
-                }
-                Spacer(modifier = Modifier.width(4.dp))
-                Button(
-                    onClick = onPaste,
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    Text(stringResource(R.string.rs_paste_and_resolve))
-                }
-            }
-        }
-    }
-}
 /**
  * GitHub 文件徽章：紧凑彩色标签。
  * 最新=绿、预发布=橙、草稿=灰、其余（Fork/语言）=中性次要色。

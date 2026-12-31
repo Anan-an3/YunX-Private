@@ -77,7 +77,6 @@
     <string name="vm_main_checking_update">正在检查更新…</string>
     <string name="vm_main_update_check_failed">检查更新失败：%1$s</string>
     <string name="vm_main_up_to_date">已是最新版本</string>
-    <string name="vm_main_release_unavailable">暂未获取到 Release 数据，请先联网检查一次更新</string>
     <string name="vm_main_github_token_invalid_cleared">GitHub Token 无效或已过期，已自动清除并回退匿名限额，请重新配置</string>
     <string name="vm_main_verify_done_logging_in">验证完成，正在自动登录…</string>
     <string name="vm_main_verify_incomplete">验证未完成，请重试</string>

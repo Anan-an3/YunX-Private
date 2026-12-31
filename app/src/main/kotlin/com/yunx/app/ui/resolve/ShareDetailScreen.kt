@@ -436,7 +436,7 @@ fun ShareDetailScreen(
                 }
             }
 
-            itemsIndexed(displayFiles, key = { _, f -> f.fid }) { index, file ->
+            itemsIndexed(displayFiles, key = { _, f -> f.fid }, contentType = { _, f -> f.isdir }) { index, file ->
                 ShareFileRow(
                     file = file,
                     shape = listGroupShape(index, displayFiles.size),
@@ -908,8 +908,7 @@ internal fun ShareFileRow(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                     }
-                    // 行首图标 / 缩略图（见 FileLeadingIcon）
-                    FileLeadingIcon(file = file)
+                    FileIconBadge(file = file)
                 }
             },
             trailingContent = {
@@ -933,56 +932,6 @@ internal fun ShareFileRow(
             },
             // 底色/选中底色由外层 Card 决定，这里必须透明，否则会盖住卡片颜色
             colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-        )
-    }
-}
-
-/**
- * 列表行行首：有缩略图就画小图，否则画文件图标。
- *
- * ★ 缩略图信息（地址 + 请求头）由列表接口随条目一起给出（`FileThumbnail`），这里不需要接触账号凭证；
- *   开关在「设置 → 通用 → 列表缩略图」，关掉后**一个取图请求都不发**（不是画完再藏起来）。
- *
- * 为什么把文件图标垫在缩略图下面：Coil 加载失败时什么都不画，占位图标自然成了兜底 ——
- * 不必再维护一份 error painter，也不会出现「空框」；加载过程中同样露着图标，列表不会一行行跳变。
- */
-@Composable
-private fun FileLeadingIcon(file: ShareFile) {
-    val thumbnail = file.thumbnail?.takeIf {
-        !file.isdir &&
-            ThemeController.cloudThumbnails &&
-            // 只给图片：视频/文档的缩略图各家给得并不一致，先不放开
-            PreviewTypes.kindOf(file.fname) == PreviewKind.IMAGE
-    }
-    if (thumbnail == null) {
-        FileIconBadge(file = file)
-        return
-    }
-    val context = LocalContext.current
-    val request = remember(thumbnail.url, thumbnail.headers) {
-        ImageRequest.Builder(context)
-            .data(thumbnail.url)
-            .httpHeaders(previewNetworkHeaders(thumbnail.headers))
-            .build()
-    }
-    Box(
-        modifier = Modifier
-            .size(40.dp)
-            .clip(RoundedCornerShape(9.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.InsertDriveFile,
-            contentDescription = null,
-            modifier = Modifier.size(20.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-        )
-        AsyncImage(
-            model = request,
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
         )
     }
 }

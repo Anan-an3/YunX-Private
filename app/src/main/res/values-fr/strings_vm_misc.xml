@@ -82,7 +82,6 @@
     <string name="vm_main_checking_update">Vérification des mises à jour…</string>
     <string name="vm_main_update_check_failed">Échec de la vérification des mises à jour : %1$s</string>
     <string name="vm_main_up_to_date">Vous êtes à jour</string>
-    <string name="vm_main_release_unavailable">Aucune donnée de version disponible. Connectez-vous à Internet et vérifiez les mises à jour d\'abord.</string>
     <string name="vm_main_github_token_invalid_cleared">Le GitHub Token est invalide ou expiré. Il a été effacé automatiquement et la limite anonyme restaurée. Veuillez le configurer à nouveau.</string>
     <string name="vm_main_verify_done_logging_in">Vérification terminée, connexion automatique…</string>
     <string name="vm_main_verify_incomplete">Vérification incomplète. Veuillez réessayer.</string>

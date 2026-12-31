@@ -48,17 +48,6 @@ object ThemeController {
     var fileNameMultiLine by mutableStateOf(false)
         private set
 
-    /**
-     * 列表缩略图：网盘/分享文件列表里给图片显示小图（默认开启）。
-     * 关掉后列表行退回文件图标，**不发任何取图请求**（见 `ShareFileRow` / `FileThumbnail`）。
-     */
-    var cloudThumbnails by mutableStateOf(true)
-        private set
-
-    /** 自动识别剪贴板分享链接：关闭后不再读取剪贴板（默认开启） */
-    var clipboardSuggestEnabled by mutableStateOf(true)
-        private set
-
     /** 接受预发布版更新：检查更新时包含 GitHub Pre-release（默认关闭） */
     var acceptPrereleaseUpdate by mutableStateOf(false)
         private set
@@ -77,8 +66,6 @@ object ThemeController {
         colorMode = s.themeColorMode
         seedColor = s.themeSeedColor
         fileNameMultiLine = s.fileNameMultiLine
-        cloudThumbnails = s.cloudThumbnails
-        clipboardSuggestEnabled = s.clipboardSuggestEnabled
         acceptPrereleaseUpdate = s.acceptPrereleaseUpdate
         downloadDebug = s.downloadDebug
         initialized = true
@@ -110,18 +97,6 @@ object ThemeController {
     fun setFileNameMultiLine(context: Context, value: Boolean) {
         fileNameMultiLine = value
         SettingsRepository(context).fileNameMultiLine = value
-    }
-
-    /** 设置列表缩略图开关并持久化（关掉后列表立刻退回文件图标） */
-    fun setCloudThumbnails(context: Context, value: Boolean) {
-        cloudThumbnails = value
-        SettingsRepository(context).cloudThumbnails = value
-    }
-
-    /** 设置是否自动识别剪贴板分享链接并持久化 */
-    fun setClipboardSuggestEnabled(context: Context, value: Boolean) {
-        clipboardSuggestEnabled = value
-        SettingsRepository(context).clipboardSuggestEnabled = value
     }
 
     /** 设置是否接受预发布版更新并持久化 */

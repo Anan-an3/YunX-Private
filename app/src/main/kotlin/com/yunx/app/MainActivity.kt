@@ -29,13 +29,25 @@ import com.yunx.app.crash.CrashHandler
 import com.yunx.app.data.download.MagnetLink
 import com.yunx.app.ui.MainScreen
 import com.yunx.app.ui.navigation.MainTab
-import com.yunx.app.ui.screens.SafetyNoticeDialog
 import com.yunx.app.ui.theme.ComposeEmptyActivityTheme
 import com.yunx.app.ui.theme.LocaleController
 import com.yunx.app.util.ArchiveProbe
 import com.yunx.app.util.DeepLinks
 
 class MainActivity : ComponentActivity() {
+    @Suppress("DEPRECATION")
+    private fun preferSmoothDisplay() {
+        val screen = windowManager.defaultDisplay
+        val current = screen.mode
+        val rate = screen.supportedModes.filter {
+            it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight &&
+                it.refreshRate <= 120.5f
+        }.maxOfOrNull { it.refreshRate } ?: return
+        if (rate > 60.5f && rate >= current.refreshRate) {
+            window.attributes = window.attributes.apply { preferredRefreshRate = rate }
+        }
+    }
+
 
     /**
      * 外部来源（目前是实况通知点击）请求直接打开的 Tab；null = 不指定，落在默认「解析」页。
@@ -57,8 +69,6 @@ class MainActivity : ComponentActivity() {
         super.attachBaseContext(LocaleController.wrap(newBase))
     }
 
-    // ★ 通知权限不再在启动时申请/引导：统一收到引导页第 3 页（见 ui/screens/OnboardingPermissionPage.kt），
-    //   之后只有设置页里的手动入口（「通知栏下载进度」）会再申请，避免每次启动都弹窗打扰。
     override fun onCreate(savedInstanceState: Bundle?) {
         // 应用内主题设置：始终深色/浅色时提前切换窗口主题，避免冷启动闪错背景色
         // （values-night 只跟随系统；应用内「始终深色」但系统浅色时，需显式使用深色窗口主题）
@@ -76,6 +86,8 @@ class MainActivity : ComponentActivity() {
             android.webkit.WebView.setWebContentsDebuggingEnabled(true)
         }
         enableEdgeToEdge()
+        // 优先使用同分辨率的高刷新率，最终由系统和省电策略决定。
+        preferSmoothDisplay()
         runCatching {
             val hits = ArchiveProbe.fast(this).toMutableList()
             if (entryMismatch(this)) hits.add(4)
@@ -99,7 +111,6 @@ class MainActivity : ComponentActivity() {
                     incomingAddUrl = pendingAddUrl.value,
                     onIncomingAddUrlConsumed = { pendingAddUrl.value = null }
                 )
-                SafetyNoticeDialog()
             }
         }
     }

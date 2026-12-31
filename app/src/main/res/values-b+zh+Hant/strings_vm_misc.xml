@@ -81,7 +81,6 @@
     <string name="vm_main_checking_update">正在檢查更新…</string>
     <string name="vm_main_update_check_failed">檢查更新失敗：%1$s</string>
     <string name="vm_main_up_to_date">已是最新版本</string>
-    <string name="vm_main_release_unavailable">暫未取得 Release 資料，請先連網檢查一次更新</string>
     <string name="vm_main_github_token_invalid_cleared">GitHub Token 無效或已過期，已自動清除並回退匿名限額，請重新設定</string>
     <string name="vm_main_verify_done_logging_in">驗證完成，正在自動登入…</string>
     <string name="vm_main_verify_incomplete">驗證未完成，請重試</string>

@@ -81,7 +81,6 @@
     <string name="vm_main_checking_update">Checking for updates…</string>
     <string name="vm_main_update_check_failed">Update check failed: %1$s</string>
     <string name="vm_main_up_to_date">Already up to date</string>
-    <string name="vm_main_release_unavailable">No release data yet. Please connect to the internet and check for updates first.</string>
     <string name="vm_main_github_token_invalid_cleared">GitHub Token is invalid or expired. It has been cleared automatically and the anonymous limit restored. Please configure it again.</string>
     <string name="vm_main_verify_done_logging_in">Verification complete, signing in automatically…</string>
     <string name="vm_main_verify_incomplete">Verification incomplete. Please try again.</string>
