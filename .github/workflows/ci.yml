@@ -2,23 +2,17 @@ name: Android CI
 
 on:
   push:
-    branches: [ "master" ]
-    # paths 过滤：仅当构建相关文件变化时才触发，避免空跑 CI（workflow 自身必须在列表内，否则改它不触发）
-    paths:
-      - '.github/workflows/ci.yml'
-      - 'app/**'
-      - 'gradle/**'
-      - 'gradle.properties'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - 'gradlew'
-      - 'gradlew.bat'
+    branches: [ master ]
   pull_request:
-    branches: [ "master" ]
+    branches: [ master ]
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      YUNX_SIGNING_PASSWORD:
+        required: true
 
-# 只保留同分支的最新打包。
 concurrency:
-  group: android-ci-${{ github.workflow }}-${{ github.ref }}
+  group: yunx-dual-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -26,92 +20,117 @@ permissions:
 
 jobs:
   build:
-    outputs:
-      apk_id: ${{ steps.apk.outputs.artifact-id }}
     runs-on: ubuntu-latest
-    # CI访问阿里云镜像会 502：跳过国内镜像，直接走 Google/Maven Central 官方源
     env:
       YUNX_USE_MIRROR: "false"
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
         with:
-          distribution: 'temurin'
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
           java-version: '17'
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x ./gradlew
-
-      - name: Cache Gradle and dependencies
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
-
-      # 私人测试沿用旧 APK 的固定公开测试证书，不能用于对外发行。
-      - name: Build and test Release
-        env:
-          YUNX_KEYSTORE_FILE: ${{ github.workspace }}/debug.keystore
-          YUNX_KEYSTORE_PASSWORD: android
-          YUNX_KEY_ALIAS: androiddebugkey
-          YUNX_KEY_PASSWORD: android
-        run: ./gradlew :app:testReleaseUnitTest :app:assembleRelease --no-daemon
-
-      - name: Verify Release APK and signing certificate
+          cache: gradle
+      - name: Build and test both variants without signing keys
         run: |
-          set -euo pipefail
-          apk=app/build/outputs/apk/release/app-release.apk
-          test -s "$apk"
-          sdk=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
-          expected=$(keytool -exportcert -keystore debug.keystore -alias androiddebugkey -storepass android | sha256sum | cut -d' ' -f1)
-          "$sdk/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/cert.txt"
-          grep -Fx "Signer #1 certificate SHA-256 digest: $expected" "$RUNNER_TEMP/cert.txt"
-
-      - name: Upload Release APK
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.event.repository.private
-        id: apk
-        uses: actions/upload-artifact@v4
+          chmod +x gradlew
+          ./gradlew --no-daemon -PyunxUnsignedDebug :app:testDebugUnitTest :app:testReleaseUnitTest :app:assembleDebug :app:assembleRelease
+          mkdir unsigned
+          for type in debug release; do
+            cp "app/build/outputs/apk/$type/app-$type-unsigned.apk" "unsigned/$type.apk"
+          done
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
-          name: app-release
-          path: app/build/outputs/apk/release/app-release.apk
+          name: unsigned-${{ github.run_id }}
+          path: unsigned/*.apk
+          retention-days: 1
+          overwrite: true
           if-no-files-found: error
 
   publish:
     needs: build
-    if: >-
-      github.event.repository.private == true &&
-      github.ref == 'refs/heads/master' &&
-      github.event_name != 'pull_request' &&
-      needs.build.outputs.apk_id != ''
+    if: github.event.repository.private && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       actions: read
+    env:
+      GH_REPO: ${{ github.repository }}
     steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - uses: actions/download-artifact@v4
         with:
-          artifact-ids: ${{ needs.build.outputs.apk_id }}
-          merge-multiple: true
-          path: apk
-      - name: Publish release APK to private Releases
+          name: unsigned-${{ github.run_id }}
+          path: unsigned
+      - name: Load encrypted signing stores or initialize once
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          STORE_PASS: ${{ secrets.YUNX_SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if ! [[ "$STORE_PASS" =~ ^[[:graph:]]{32,}$ ]]; then
+            echo "::error::Set YUNX_SIGNING_PASSWORD to at least 32 random printable ASCII characters without spaces."
+            exit 1
+          fi
+          test "$(gh api "repos/$GH_REPO" --jq '.private')" = true
+          gh auth setup-git
+          git init -q -b yunx-signing "$RUNNER_TEMP/stores"
+          cd "$RUNNER_TEMP/stores"
+          git remote add origin "https://github.com/$GH_REPO.git"
+          ref=$(git ls-remote --heads origin refs/heads/yunx-signing)
+          if [[ -n "$ref" ]]; then
+            git fetch --depth=1 origin refs/heads/yunx-signing
+            git checkout FETCH_HEAD -- debug.p12 release.p12
+          else
+            prior=$(git ls-remote --tags origin 'refs/tags/dual-*')
+            if [[ -n "$prior" ]]; then
+              echo "::error::Restore the missing yunx-signing branch. Refusing to rotate keys."
+              exit 1
+            fi
+            for type in debug release; do
+              keytool -genkeypair -alias "yunx-$type" -keyalg RSA -keysize 3072 -validity 15000 \
+                -dname "CN=YunX Private $type" -keystore "$type.p12" -storetype PKCS12 \
+                -storepass:env STORE_PASS -keypass:env STORE_PASS
+            done
+            git add debug.p12 release.p12
+            git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Initialize encrypted YunX signing stores"
+            git push origin HEAD:refs/heads/yunx-signing
+          fi
+      - name: Sign and verify Debug and Release
+        env:
+          STORE_PASS: ${{ secrets.YUNX_SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          sdk=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          for type in debug release; do
+            key="$RUNNER_TEMP/stores/$type.p12"
+            out="YunX-${type^}-${GITHUB_SHA:0:8}.apk"
+            "$sdk/apksigner" sign --ks "$key" --ks-key-alias "yunx-$type" --ks-pass env:STORE_PASS --key-pass env:STORE_PASS --out "$out" "unsigned/$type.apk"
+            expected=$(keytool -exportcert -keystore "$key" -alias "yunx-$type" -storepass:env STORE_PASS | sha256sum | cut -d' ' -f1)
+            "$sdk/apksigner" verify --print-certs "$out" > "$RUNNER_TEMP/cert.txt"
+            grep -Fx "Signer #1 certificate SHA-256 digest: $expected" "$RUNNER_TEMP/cert.txt"
+            "$sdk/aapt" dump badging "$out" > "$RUNNER_TEMP/package.txt"
+            if [[ "$type" == debug ]]; then
+              grep -F "package: name='com.yunx.app.debug'" "$RUNNER_TEMP/package.txt"
+              grep -q '^application-debuggable' "$RUNNER_TEMP/package.txt"
+            else
+              grep -F "package: name='com.yunx.app'" "$RUNNER_TEMP/package.txt"
+              if grep -q '^application-debuggable' "$RUNNER_TEMP/package.txt"; then exit 1; fi
+            fi
+          done
+      - name: Publish both APKs together
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           test "$(gh api "repos/$GH_REPO" --jq '.private')" = true
-          tag="release-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          file="YunX-Release-${GITHUB_SHA:0:8}.apk"
-          test -s apk/app-release.apk
-          mv apk/app-release.apk "$file"
-          gh release create "$tag" "$file" --target "$GITHUB_SHA" \
-            --title "YunX Release #$GITHUB_RUN_NUMBER · ${GITHUB_SHA:0:8}" \
-            --notes "Release 优化版（公开测试签名，仅限自测） · $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
+          test "$(gh api "repos/$GH_REPO/commits/master" --jq .sha)" = "$GITHUB_SHA"
+          gh release create "dual-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" YunX-Release-*.apk YunX-Debug-*.apk \
+            --target "$GITHUB_SHA" --title "YunX #$GITHUB_RUN_NUMBER · ${GITHUB_SHA:0:8}" \
+            --notes "Release 正式版 · Debug 调试版（独立安装）。首次从公开测试签名迁移到正式版请先备份数据。"

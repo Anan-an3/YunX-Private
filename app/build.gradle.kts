@@ -80,7 +80,11 @@ android {
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            // CI 在独立任务内签名，本地开发仍可直接运行。
+            signingConfig = if (providers.gradleProperty("yunxUnsignedDebug").isPresent) null
+                else signingConfigs.getByName("debug")
         }
         // Release 变体：R8 代码混淆 + 资源压缩瘦身（未使用的代码/资源裁剪）。
         // 签名：有发布证书就用正式签名（CI nightly / 本地自行导出变量），否则不签名 ⇒
