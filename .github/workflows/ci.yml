@@ -56,18 +56,32 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Build debug
-        run: ./gradlew assembleDebug  --no-daemon
+      # 私人测试沿用旧 APK 的固定公开测试证书，不能用于对外发行。
+      - name: Build and test Release
+        env:
+          YUNX_KEYSTORE_FILE: ${{ github.workspace }}/debug.keystore
+          YUNX_KEYSTORE_PASSWORD: android
+          YUNX_KEY_ALIAS: androiddebugkey
+          YUNX_KEY_PASSWORD: android
+        run: ./gradlew :app:testReleaseUnitTest :app:assembleRelease --no-daemon
 
-      - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --no-daemon
+      - name: Verify Release APK and signing certificate
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/release/app-release.apk
+          test -s "$apk"
+          sdk=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          expected=$(keytool -exportcert -keystore debug.keystore -alias androiddebugkey -storepass android | sha256sum | cut -d' ' -f1)
+          "$sdk/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/cert.txt"
+          grep -Fx "Signer #1 certificate SHA-256 digest: $expected" "$RUNNER_TEMP/cert.txt"
 
-      - name: Upload debug APK
+      - name: Upload Release APK
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.event.repository.private
         id: apk
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: app-release
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
   publish:
@@ -87,17 +101,17 @@ jobs:
           artifact-ids: ${{ needs.build.outputs.apk_id }}
           merge-multiple: true
           path: apk
-      - name: Publish debug APK to private Releases
+      - name: Publish release APK to private Releases
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           test "$(gh api "repos/$GH_REPO" --jq '.private')" = true
-          tag="debug-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          file="YunX-debug-${GITHUB_SHA:0:8}.apk"
-          test -s apk/app-debug.apk
-          mv apk/app-debug.apk "$file"
+          tag="release-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          file="YunX-Release-${GITHUB_SHA:0:8}.apk"
+          test -s apk/app-release.apk
+          mv apk/app-release.apk "$file"
           gh release create "$tag" "$file" --target "$GITHUB_SHA" \
-            --title "YunX debug #$GITHUB_RUN_NUMBER · ${GITHUB_SHA:0:8}" \
-            --notes "Debug 测试包 · $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
+            --title "YunX Release #$GITHUB_RUN_NUMBER · ${GITHUB_SHA:0:8}" \
+            --notes "Release 优化版（公开测试签名，仅限自测） · $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
