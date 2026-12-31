@@ -49,7 +49,6 @@ jobs:
             export ANDROID_NDK_ROOT="$RUNNER_TEMP/android-ndk-r27c"
           fi
           bash tools/build-aria2.sh
-      # Separate JVMs release compiler memory between variants.
       - name: Build and test Release
         run: |
           chmod +x gradlew
@@ -57,19 +56,11 @@ jobs:
             -Pkotlin.compiler.execution.strategy=in-process \
             "-Dorg.gradle.jvmargs=-Xmx4096m -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Dfile.encoding=UTF-8" \
             :app:testReleaseUnitTest :app:assembleRelease
-      - name: Build and test Debug
-        run: |
-          ./gradlew --no-daemon --no-parallel --max-workers=2 \
-            -Pkotlin.compiler.execution.strategy=in-process -PyunxUnsignedDebug \
-            "-Dorg.gradle.jvmargs=-Xmx4096m -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Dfile.encoding=UTF-8" \
-            :app:testDebugUnitTest :app:assembleDebug
-      - name: Collect unsigned APKs
+      - name: 检查正式版内核
         run: |
           mkdir unsigned
-          for type in debug release; do
-            cp "app/build/outputs/apk/$type/app-$type-unsigned.apk" "unsigned/$type.apk"
-            unzip -p "unsigned/$type.apk" lib/arm64-v8a/libaria2c.so | cmp - app/build/aria2/jniLibs/arm64-v8a/libaria2c.so
-          done
+          cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned/release.apk
+          unzip -p unsigned/release.apk lib/arm64-v8a/libaria2c.so | cmp - app/build/aria2/jniLibs/arm64-v8a/libaria2c.so
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'
         with:
@@ -81,7 +72,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.event.repository.private && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    if: github.repository_id == '1518606356' && github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -97,7 +88,7 @@ jobs:
         with:
           name: unsigned-${{ github.run_id }}
           path: unsigned
-      - name: Load encrypted signing stores or initialize once
+      - name: 读取原正式版加密签名库
         env:
           GH_TOKEN: ${{ github.token }}
           STORE_PASS: ${{ secrets.YUNX_SIGNING_PASSWORD }}
@@ -108,62 +99,39 @@ jobs:
             echo "::error::Set YUNX_SIGNING_PASSWORD to at least 32 random printable ASCII characters without spaces."
             exit 1
           fi
-          test "$(gh api "repos/$GH_REPO" --jq '.private')" = true
           gh auth setup-git
-          git init -q -b yunx-signing "$RUNNER_TEMP/stores"
+          git init -q "$RUNNER_TEMP/stores"
           cd "$RUNNER_TEMP/stores"
           git remote add origin "https://github.com/$GH_REPO.git"
-          ref=$(git ls-remote --heads origin refs/heads/yunx-signing)
-          if [[ -n "$ref" ]]; then
-            git fetch --depth=1 origin refs/heads/yunx-signing
-            git checkout FETCH_HEAD -- debug.p12 release.p12
-          else
-            prior=$(git ls-remote --tags origin 'refs/tags/dual-*')
-            if [[ -n "$prior" ]]; then
-              echo "::error::Restore the missing yunx-signing branch. Refusing to rotate keys."
-              exit 1
-            fi
-            for type in debug release; do
-              keytool -genkeypair -alias "yunx-$type" -keyalg RSA -keysize 3072 -validity 15000 \
-                -dname "CN=YunX Private $type" -keystore "$type.p12" -storetype PKCS12 \
-                -storepass:env STORE_PASS -keypass:env STORE_PASS
-            done
-            git add debug.p12 release.p12
-            git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Initialize encrypted YunX signing stores"
-            git push origin HEAD:refs/heads/yunx-signing
-          fi
-      - name: Sign and verify Debug and Release
+          git fetch --depth=1 origin refs/heads/yunx-signing
+          test "$(git rev-parse FETCH_HEAD)" = "c2a13a61e984c1f9c542c56ecd27b04b18cd1c2e"
+          git checkout FETCH_HEAD -- release.p12
+      - name: 签名并核对正式版证书、包名和版本
         env:
           STORE_PASS: ${{ secrets.YUNX_SIGNING_PASSWORD }}
         run: |
           set -euo pipefail
           sdk="$ANDROID_HOME/build-tools/35.0.0"
-          if [[ ! -x "$sdk/apksigner" ]]; then sdkmanager "build-tools;35.0.0"; fi
-          for type in debug release; do
-            key="$RUNNER_TEMP/stores/$type.p12"
-            out="YunX-${type^}-${GITHUB_SHA:0:8}.apk"
-            "$sdk/apksigner" sign --ks "$key" --ks-key-alias "yunx-$type" --ks-pass env:STORE_PASS --key-pass env:STORE_PASS --out "$out" "unsigned/$type.apk"
-            keytool -exportcert -keystore "$key" -alias "yunx-$type" -storepass:env STORE_PASS > "$RUNNER_TEMP/expected.der"
-            "$sdk/apksigner" verify --verbose --print-certs-pem "$out" > "$RUNNER_TEMP/cert.txt"
-            openssl x509 -in "$RUNNER_TEMP/cert.txt" -outform DER -out "$RUNNER_TEMP/actual.der"
-            cmp "$RUNNER_TEMP/expected.der" "$RUNNER_TEMP/actual.der"
-            echo "Verified $type certificate"
-            "$sdk/aapt" dump badging "$out" > "$RUNNER_TEMP/package.txt"
-            if [[ "$type" == debug ]]; then
-              grep -F "package: name='com.yunx.app.debug'" "$RUNNER_TEMP/package.txt"
-              grep -q '^application-debuggable' "$RUNNER_TEMP/package.txt"
-            else
-              grep -F "package: name='com.yunx.app'" "$RUNNER_TEMP/package.txt"
-              if grep -q '^application-debuggable' "$RUNNER_TEMP/package.txt"; then exit 1; fi
-            fi
-          done
-      - name: Publish both APKs together
+          key="$RUNNER_TEMP/stores/release.p12"
+          "$sdk/apksigner" sign --ks "$key" --ks-key-alias yunx-release --ks-pass env:STORE_PASS --key-pass env:STORE_PASS --out signed.apk unsigned/release.apk
+          keytool -exportcert -keystore "$key" -alias yunx-release -storepass:env STORE_PASS > "$RUNNER_TEMP/expected.der"
+          "$sdk/apksigner" verify --verbose --print-certs-pem signed.apk > "$RUNNER_TEMP/cert.txt"
+          openssl x509 -in "$RUNNER_TEMP/cert.txt" -outform DER -out "$RUNNER_TEMP/actual.der"
+          cmp "$RUNNER_TEMP/expected.der" "$RUNNER_TEMP/actual.der"
+          "$sdk/aapt" dump badging signed.apk > "$RUNNER_TEMP/package.txt"
+          grep -F "package: name='com.yunx.app'" "$RUNNER_TEMP/package.txt"
+          if grep -q '^application-debuggable' "$RUNNER_TEMP/package.txt"; then exit 1; fi
+          version=$(sed -n "s/^package: .*versionName='\\([^']*\\)'.*/\\1/p" "$RUNNER_TEMP/package.txt")
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+)+$ ]]
+          mv signed.apk "YunX-$version.apk"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: 发布正式版
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(gh api "repos/$GH_REPO" --jq '.private')" = true
           test "$(gh api "repos/$GH_REPO/commits/master" --jq .sha)" = "$GITHUB_SHA"
-          gh release create "dual-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" YunX-Release-*.apk YunX-Debug-*.apk \
-            --target "$GITHUB_SHA" --title "YunX #$GITHUB_RUN_NUMBER · ${GITHUB_SHA:0:8}" \
-            --notes "Release 正式版 · Debug 调试版（独立安装）。首次从公开测试签名迁移到正式版请先备份数据。"
+          tag="v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then tag="$tag-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT"; fi
+          gh release create "$tag" "YunX-$VERSION.apk" --target "$GITHUB_SHA" --latest \
+            --title "云析 $VERSION 正式版" --notes "下载引擎可在设置中手动切换。Aria2 适用于 ARM64 设备。"

@@ -1,4 +1,4 @@
-name: Nightly Build APK
+name: Nightly Release
 
 on:
   schedule:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   check:
-    if: github.event.repository.private && github.ref == 'refs/heads/master'
+    if: github.repository_id == '1518606356' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     outputs:
       build: ${{ steps.check.outputs.build }}
@@ -21,11 +21,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tags=$(gh api "repos/$GH_REPO/releases?per_page=30" --jq '.[] | select(.tag_name | startswith("dual-")) | .target_commitish')
+          tags=$(gh api "repos/$GH_REPO/releases?per_page=30" --jq '.[] | select(.tag_name | startswith("v")) | .target_commitish')
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! grep -Fxq "$GITHUB_SHA" <<< "$tags"; then
             echo build=true >> "$GITHUB_OUTPUT"
           fi
-  dual:
+  release:
     needs: check
     if: needs.check.outputs.build == 'true'
     permissions:
