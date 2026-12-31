@@ -32,10 +32,22 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
-      - name: Build and test both variants without signing keys
+      # Separate JVMs release compiler memory between variants.
+      - name: Build and test Release
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon -PyunxUnsignedDebug :app:testDebugUnitTest :app:testReleaseUnitTest :app:assembleDebug :app:assembleRelease
+          ./gradlew --no-daemon --no-parallel --max-workers=2 \
+            -Pkotlin.compiler.execution.strategy=in-process \
+            "-Dorg.gradle.jvmargs=-Xmx4096m -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Dfile.encoding=UTF-8" \
+            :app:testReleaseUnitTest :app:assembleRelease
+      - name: Build and test Debug
+        run: |
+          ./gradlew --no-daemon --no-parallel --max-workers=2 \
+            -Pkotlin.compiler.execution.strategy=in-process -PyunxUnsignedDebug \
+            "-Dorg.gradle.jvmargs=-Xmx4096m -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Dfile.encoding=UTF-8" \
+            :app:testDebugUnitTest :app:assembleDebug
+      - name: Collect unsigned APKs
+        run: |
           mkdir unsigned
           for type in debug release; do
             cp "app/build/outputs/apk/$type/app-$type-unsigned.apk" "unsigned/$type.apk"
