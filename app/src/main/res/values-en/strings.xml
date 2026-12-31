@@ -147,4 +147,35 @@
     <string name="snack_auth_exported_encrypted">Exported encrypted to the download directory</string>
     <string name="snack_auth_exported">Exported to the download directory</string>
     <string name="snack_decrypt_failed">Wrong password; decryption failed</string>
+
+    <!-- 网络与更新（预发布版 / GitHub 下载镜像 / 网络代理） -->
+    <string name="dialog_mirror_hint">Leave empty to use the default mirror: %1$s</string>
+    <string name="dialog_mirror_label">Mirror prefix URL</string>
+    <string name="dialog_mirror_title">GitHub download mirror</string>
+    <string name="dialog_proxy_enable">Enable proxy</string>
+    <string name="dialog_proxy_hint">The proxy speeds up overseas resources such as GitHub; when disabled, all requests go direct.</string>
+    <string name="dialog_proxy_host">Proxy host (e.g. 127.0.0.1)</string>
+    <string name="dialog_proxy_port">Proxy port (e.g. 7890)</string>
+    <string name="dialog_proxy_title">Network proxy</string>
+    <string name="network_update_page_hint">Settings for update sources and network connectivity. The proxy is only used for overseas resources such as GitHub and does not affect drive parsing.</string>
+    <string name="section_network">Network</string>
+    <string name="section_update">Updates</string>
+    <string name="settings_accept_prerelease">Accept pre-release updates</string>
+    <string name="settings_accept_prerelease_desc_off">Only accept stable releases</string>
+    <string name="settings_accept_prerelease_desc_on">Include GitHub pre-releases when checking for updates (may be unstable)</string>
+    <string name="settings_github_mirror">GitHub download mirror</string>
+    <string name="settings_github_mirror_desc_custom">Custom: %1$s</string>
+    <string name="settings_github_mirror_desc_default">Default: %1$s</string>
+    <string name="settings_network_update">Network &amp; updates</string>
+    <string name="settings_network_update_desc">Pre-release builds, download mirrors and proxy</string>
+    <string name="settings_proxy">Network proxy</string>
+    <string name="settings_proxy_desc_off">Disabled (direct connection)</string>
+    <string name="settings_proxy_desc_on">Enabled: %1$s</string>
+    <string name="snack_mirror_default_restored">Default mirror restored</string>
+    <string name="snack_mirror_invalid_prefix">The mirror prefix must start with http:// or https://</string>
+    <string name="snack_mirror_updated">GitHub mirror updated</string>
+    <string name="snack_proxy_disabled">Proxy disabled; direct connection restored</string>
+    <string name="snack_proxy_enabled">Proxy enabled: %1$s</string>
+    <string name="snack_proxy_host_required">Enter the proxy host address</string>
+    <string name="snack_proxy_port_invalid">The proxy port must be a number between 1 and 65535</string>
 </resources>

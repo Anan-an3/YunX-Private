@@ -148,4 +148,35 @@
     <string name="snack_auth_exported_encrypted">已加密匯出到下載目錄</string>
     <string name="snack_auth_exported">已匯出到下載目錄</string>
     <string name="snack_decrypt_failed">密碼錯誤，解密失敗</string>
+
+    <!-- 网络与更新（预发布版 / GitHub 下载镜像 / 网络代理） -->
+    <string name="dialog_mirror_hint">留空使用預設鏡像：%1$s</string>
+    <string name="dialog_mirror_label">鏡像前綴 URL</string>
+    <string name="dialog_mirror_title">GitHub 下載鏡像</string>
+    <string name="dialog_proxy_enable">啟用代理</string>
+    <string name="dialog_proxy_hint">代理用於加速 GitHub 等海外資源；未啟用時所有請求直連。</string>
+    <string name="dialog_proxy_host">代理主機位址（如 127.0.0.1）</string>
+    <string name="dialog_proxy_port">代理連接埠（如 7890）</string>
+    <string name="dialog_proxy_title">網路代理</string>
+    <string name="network_update_page_hint">更新來源與網路連線相關設定。代理僅用於存取 GitHub 等海外資源，不影響網盤解析。</string>
+    <string name="section_network">網路</string>
+    <string name="section_update">更新</string>
+    <string name="settings_accept_prerelease">接受預發布版更新</string>
+    <string name="settings_accept_prerelease_desc_off">只接收正式版更新</string>
+    <string name="settings_accept_prerelease_desc_on">檢查更新時包含 GitHub Pre-release（可能不穩定）</string>
+    <string name="settings_github_mirror">GitHub 下載鏡像</string>
+    <string name="settings_github_mirror_desc_custom">已自訂：%1$s</string>
+    <string name="settings_github_mirror_desc_default">預設：%1$s</string>
+    <string name="settings_network_update">網路與更新</string>
+    <string name="settings_network_update_desc">預發布版本、下載鏡像與網路代理</string>
+    <string name="settings_proxy">網路代理</string>
+    <string name="settings_proxy_desc_off">未啟用（直連）</string>
+    <string name="settings_proxy_desc_on">已啟用：%1$s</string>
+    <string name="snack_mirror_default_restored">已恢復預設鏡像</string>
+    <string name="snack_mirror_invalid_prefix">鏡像前綴需以 http:// 或 https:// 開頭</string>
+    <string name="snack_mirror_updated">GitHub 鏡像已更新</string>
+    <string name="snack_proxy_disabled">已關閉代理，恢復直連</string>
+    <string name="snack_proxy_enabled">代理已啟用：%1$s</string>
+    <string name="snack_proxy_host_required">請填寫代理主機位址</string>
+    <string name="snack_proxy_port_invalid">代理連接埠需為 1-65535 之間的數字</string>
 </resources>

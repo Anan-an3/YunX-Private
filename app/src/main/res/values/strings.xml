@@ -182,4 +182,35 @@
     <string name="thread_back">返回</string>
     <string name="thread_selected">已选择</string>
     <string name="thread_platforms">按平台设置</string>
+
+    <!-- 网络与更新（预发布版 / GitHub 下载镜像 / 网络代理） -->
+    <string name="dialog_mirror_hint">留空使用默认镜像：%1$s</string>
+    <string name="dialog_mirror_label">镜像前缀 URL</string>
+    <string name="dialog_mirror_title">GitHub 下载镜像</string>
+    <string name="dialog_proxy_enable">启用代理</string>
+    <string name="dialog_proxy_hint">代理用于加速 GitHub 等海外资源；不启用时所有请求直连。</string>
+    <string name="dialog_proxy_host">代理主机地址（如 127.0.0.1）</string>
+    <string name="dialog_proxy_port">代理端口（如 7890）</string>
+    <string name="dialog_proxy_title">网络代理</string>
+    <string name="network_update_page_hint">更新来源与网络连接相关设置。代理仅用于访问 GitHub 等海外资源，不影响网盘解析。</string>
+    <string name="section_network">网络</string>
+    <string name="section_update">更新</string>
+    <string name="settings_accept_prerelease">接受预发布版更新</string>
+    <string name="settings_accept_prerelease_desc_off">只接收正式版更新</string>
+    <string name="settings_accept_prerelease_desc_on">检查更新时包含 GitHub Pre-release（可能不稳定）</string>
+    <string name="settings_github_mirror">GitHub 下载镜像</string>
+    <string name="settings_github_mirror_desc_custom">已自定义：%1$s</string>
+    <string name="settings_github_mirror_desc_default">默认：%1$s</string>
+    <string name="settings_network_update">网络与更新</string>
+    <string name="settings_network_update_desc">预发布版本、下载镜像与网络代理</string>
+    <string name="settings_proxy">网络代理</string>
+    <string name="settings_proxy_desc_off">未启用（直连）</string>
+    <string name="settings_proxy_desc_on">已启用：%1$s</string>
+    <string name="snack_mirror_default_restored">已恢复默认镜像</string>
+    <string name="snack_mirror_invalid_prefix">镜像前缀需以 http:// 或 https:// 开头</string>
+    <string name="snack_mirror_updated">GitHub 镜像已更新</string>
+    <string name="snack_proxy_disabled">已关闭代理，恢复直连</string>
+    <string name="snack_proxy_enabled">代理已启用：%1$s</string>
+    <string name="snack_proxy_host_required">请填写代理主机地址</string>
+    <string name="snack_proxy_port_invalid">代理端口需为 1-65535 之间的数字</string>
 </resources>

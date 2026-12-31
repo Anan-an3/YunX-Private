@@ -147,4 +147,35 @@
     <string name="snack_auth_exported_encrypted">暗号化してダウンロード先に書き出しました</string>
     <string name="snack_auth_exported">ダウンロード先に書き出しました</string>
     <string name="snack_decrypt_failed">パスワードが違うため、復号に失敗しました</string>
+
+    <!-- 网络与更新（预发布版 / GitHub 下载镜像 / 网络代理） -->
+    <string name="dialog_mirror_hint">空欄にすると既定のミラーを使用します：%1$s</string>
+    <string name="dialog_mirror_label">ミラーのプレフィックス URL</string>
+    <string name="dialog_mirror_title">GitHub ダウンロードミラー</string>
+    <string name="dialog_proxy_enable">プロキシを有効化</string>
+    <string name="dialog_proxy_hint">プロキシは GitHub など海外リソースの高速化に使われます。無効時はすべて直接接続します。</string>
+    <string name="dialog_proxy_host">プロキシホスト（例：127.0.0.1）</string>
+    <string name="dialog_proxy_port">プロキシポート（例：7890）</string>
+    <string name="dialog_proxy_title">ネットワークプロキシ</string>
+    <string name="network_update_page_hint">更新元とネットワーク接続に関する設定です。プロキシは GitHub など海外リソースへのアクセスにのみ使われ、ストレージの解析には影響しません。</string>
+    <string name="section_network">ネットワーク</string>
+    <string name="section_update">更新</string>
+    <string name="settings_accept_prerelease">プレリリース版を受け入れる</string>
+    <string name="settings_accept_prerelease_desc_off">安定版のみ受け取る</string>
+    <string name="settings_accept_prerelease_desc_on">更新確認に GitHub のプレリリースを含める（不安定な場合があります）</string>
+    <string name="settings_github_mirror">GitHub ダウンロードミラー</string>
+    <string name="settings_github_mirror_desc_custom">カスタム：%1$s</string>
+    <string name="settings_github_mirror_desc_default">既定：%1$s</string>
+    <string name="settings_network_update">ネットワークと更新</string>
+    <string name="settings_network_update_desc">プレリリース、ダウンロードミラー、プロキシ</string>
+    <string name="settings_proxy">ネットワークプロキシ</string>
+    <string name="settings_proxy_desc_off">無効（直接接続）</string>
+    <string name="settings_proxy_desc_on">有効：%1$s</string>
+    <string name="snack_mirror_default_restored">既定のミラーに戻しました</string>
+    <string name="snack_mirror_invalid_prefix">ミラープレフィックスは http:// または https:// で始める必要があります</string>
+    <string name="snack_mirror_updated">GitHub ミラーを更新しました</string>
+    <string name="snack_proxy_disabled">プロキシを無効にし、直接接続に戻しました</string>
+    <string name="snack_proxy_enabled">プロキシを有効にしました：%1$s</string>
+    <string name="snack_proxy_host_required">プロキシのホストアドレスを入力してください</string>
+    <string name="snack_proxy_port_invalid">プロキシポートは 1〜65535 の数値で入力してください</string>
 </resources>

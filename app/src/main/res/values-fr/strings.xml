@@ -148,4 +148,35 @@
     <string name="snack_auth_exported_encrypted">Exporté chiffré dans le dossier de téléchargement</string>
     <string name="snack_auth_exported">Exporté dans le dossier de téléchargement</string>
     <string name="snack_decrypt_failed">Mot de passe incorrect ; échec du déchiffrement</string>
+
+    <!-- 网络与更新（预发布版 / GitHub 下载镜像 / 网络代理） -->
+    <string name="dialog_mirror_hint">Laisser vide pour utiliser le miroir par défaut : %1$s</string>
+    <string name="dialog_mirror_label">URL du préfixe du miroir</string>
+    <string name="dialog_mirror_title">Miroir de téléchargement GitHub</string>
+    <string name="dialog_proxy_enable">Activer le proxy</string>
+    <string name="dialog_proxy_hint">Le proxy accélère les ressources étrangères comme GitHub ; désactivé, toutes les requêtes sont directes.</string>
+    <string name="dialog_proxy_host">Hôte du proxy (ex. 127.0.0.1)</string>
+    <string name="dialog_proxy_port">Port du proxy (ex. 7890)</string>
+    <string name="dialog_proxy_title">Proxy réseau</string>
+    <string name="network_update_page_hint">Réglages des sources de mise à jour et de la connexion réseau. Le proxy ne sert qu\'aux ressources étrangères comme GitHub et n\'affecte pas l\'analyse des stockages.</string>
+    <string name="section_network">Réseau</string>
+    <string name="section_update">Mises à jour</string>
+    <string name="settings_accept_prerelease">Accepter les préversions</string>
+    <string name="settings_accept_prerelease_desc_off">N\'accepter que les versions stables</string>
+    <string name="settings_accept_prerelease_desc_on">Inclure les préversions GitHub lors de la vérification (peut être instable)</string>
+    <string name="settings_github_mirror">Miroir de téléchargement GitHub</string>
+    <string name="settings_github_mirror_desc_custom">Personnalisé : %1$s</string>
+    <string name="settings_github_mirror_desc_default">Par défaut : %1$s</string>
+    <string name="settings_network_update">Réseau et mises à jour</string>
+    <string name="settings_network_update_desc">Préversions, miroirs et proxy</string>
+    <string name="settings_proxy">Proxy réseau</string>
+    <string name="settings_proxy_desc_off">Désactivé (connexion directe)</string>
+    <string name="settings_proxy_desc_on">Activé : %1$s</string>
+    <string name="snack_mirror_default_restored">Miroir par défaut restauré</string>
+    <string name="snack_mirror_invalid_prefix">Le préfixe du miroir doit commencer par http:// ou https://</string>
+    <string name="snack_mirror_updated">Miroir GitHub mis à jour</string>
+    <string name="snack_proxy_disabled">Proxy désactivé ; connexion directe rétablie</string>
+    <string name="snack_proxy_enabled">Proxy activé : %1$s</string>
+    <string name="snack_proxy_host_required">Saisissez l\'adresse de l\'hôte proxy</string>
+    <string name="snack_proxy_port_invalid">Le port du proxy doit être un nombre entre 1 et 65535</string>
 </resources>

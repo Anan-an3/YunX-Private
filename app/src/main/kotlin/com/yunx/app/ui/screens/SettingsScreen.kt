@@ -180,6 +180,8 @@ fun SettingsScreen(
     onDownloadSettingsClick: () -> Unit,
     /** 打开「下载线程」页（通用与各平台） */
     onDownloadThreadsClick: () -> Unit,
+    /** 打开「网络与更新」页（预发布版 / GitHub 下载镜像 / 网络代理） */
+    onNetworkUpdateClick: () -> Unit = {},
     backupManager: AuthBackupManager,
     modifier: Modifier = Modifier
 ) {
@@ -442,6 +444,18 @@ fun SettingsScreen(
             description = stringResource(R.string.settings_link_open_desc),
             modifier = linkOpenRowModifier,
             onClick = onLinkOpenClick
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        SectionLabel(stringResource(R.string.section_network))
+        // 网络与更新：预发布版、GitHub 下载镜像、网络代理都收进这个二级页
+        SettingsItem(
+            icon = Icons.Outlined.Cloud,
+            shape = listGroupShape(ListGroupPos.SINGLE),
+            title = stringResource(R.string.settings_network_update),
+            description = stringResource(R.string.settings_network_update_desc),
+            onClick = onNetworkUpdateClick
         )
 
     }
